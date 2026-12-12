@@ -1,0 +1,10 @@
+Authoring workspace only; not part of the Moodle source-code ZIP.
+Main text:
+fig01_rnml_pipeline.pdf  -- student-authored architecture / training workflow; verify against v2 implementation
+fig02_ablation.pdf       -- actual component-control results (mean and uncertainty when supported)
+fig03_confusion.pdf      -- selected confusion pairs / paired error diagnostic
+Optional: efficiency scatter/table if enough space; use actual measured metrics.
+Appendix: app01.pdf to app10.pdf for five existing methods x two datasets;
+app11_v1_banking.pdf, app12_v1_clinc.pdf, app13_v2_banking.pdf, app14_v2_clinc.pdf.
+No plots or evidence are fabricated. Export vector PDF where suitable, otherwise legible PNG.
+If a figure filename changes, update main.tex. Remove placeholders before final submission.

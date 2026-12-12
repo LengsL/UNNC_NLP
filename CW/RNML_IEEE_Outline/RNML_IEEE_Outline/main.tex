@@ -1,0 +1,137 @@
+\documentclass[conference,a4paper]{IEEEtran}
+\usepackage{cite,amsmath,amssymb,graphicx,booktabs}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+% OUTLINE ONLY. Replace prompts with your own research writing; do not submit as-is.
+\newcommand{\todo}[1]{\textit{[TODO: #1]}}
+\newcommand{\figplaceholder}[2]{\IfFileExists{figures/#1}{\includegraphics[width=\linewidth]{#1}}{\fbox{\parbox[c][23mm][c]{0.9\linewidth}{\centering #2}}}}
+\title{Rank-aware Neighbour Margin Learning for Fine-Grained Intent Classification: \todo{final title after V2 verification}}
+\author{\IEEEauthorblockN{\todo{Student name and ID}}\IEEEauthorblockA{School of Computer Science\\University of Nottingham Ningbo China}}
+\begin{document}
+\maketitle
+\begin{abstract}
+\todo{Write last: task, datasets, five existing methods, verified proposed method, principal numerical findings, bounded conclusion. No unverified claims.}
+\end{abstract}
+\begin{IEEEkeywords}
+intent classification, fine-grained intent detection, parameter-efficient fine-tuning, margin learning
+\end{IEEEkeywords}
+% Suggested main-paper allocation (8 pages): abstract+I 0.9, II 1.0, III 2.2, IV 1.4, V 1.8, VI 0.45, VII 0.25.
+\section{Introduction}\label{sec:intro}
+\todo{Define the input utterance and output intent; confirm whether OOS is included. Motivate fine-grained semantic overlap. State your research question(s), research scope, and verified original contributions. Distinguish hypotheses from findings.}
+% Planning prompts: Is training-pool neighbourhood information useful for confusion? Does the proposed loss improve over matched controls? Which cases remain difficult, and at what resource cost?
+\section{Related Work and Research Gap}\label{sec:related}
+\subsection{Fine-Grained Intent Classification and Label Ambiguity}
+\todo{Compare dataset-specific semantic overlap and potential annotation ambiguity; avoid treating suspected errors as confirmed label noise.} \cite{ying2022,zhang2025,shen2026}
+\subsection{Existing Adaptation and Inference Methods}
+\todo{Group the actual five baselines by methodology, cite their original papers, and distinguish trainable adaptation from retrieval or prompting.} \cite{hu2022,meng2024,belanec2026,malpani2026,arora2024,sun2026,grote2026}
+\subsection{Research Gap and Positioning}
+\todo{Write your own evidence-supported gap; compare RNML against existing contrastive, differential, prototype, and margin approaches. Do not assert that no prior work exists without checking.}
+\section{Proposed Method}\label{sec:method}
+\subsection{Problem Formulation and Notation}
+\todo{Define label space, pool, validation, test, encoder representations, logits, and neighbourhood notation.}
+\subsection{RNML v1: Rank-Aware Neighbour Margin Learning}
+\todo{Describe the actual pool-only top-5 graph, ranked margins (1.0, 0.85, 0.70, 0.55, 0.40), max aggregation and CE plus margin weight 0.1. Supply your verified formula and rationale.}
+\subsection{RNML v2: Task Graph Construction}
+\todo{Describe your final implementation, OOF generation from training pool, edge definition, ranking and graph construction. No validation/test confusion edges in training.}
+\begin{figure}[t]
+\centering
+\figplaceholder{fig01_rnml_pipeline.pdf}{Student-authored RNML workflow pending verification}
+\caption{Placeholder for the verified RNML workflow.}\label{fig:pipeline}
+\end{figure}
+\subsection{Masked Ranked Margin}
+\todo{Define eligible neighbours, masking condition, margin schedule, reduction, and edge cases from actual code; explain design choices.}
+\subsection{Prototype Attraction}
+\todo{Explain representation, prototype construction/update and selection, distance/similarity, and training-only information access.}
+\subsection{Joint Loss and Training Procedure}
+\todo{Provide the exact student-derived loss, weights, algorithm, and inference path. Distinguish adopted components from your contribution. Verify against notebooks 14/15 before finalizing.}
+\section{Datasets and Experimental Setup}\label{sec:setup}
+\subsection{Datasets and Evaluation Protocol}
+\todo{Cite original datasets; state exact dataset configuration and OOS policy. Report actual split sizes, source IDs, normalization, hashes, leakage checks and seed policy. Full pool is primary; 8-shot only if reported as a distinct condition.} \cite{casanueva2020,larson2019}
+\begin{table}[t]
+\caption{Dataset protocol (fill from executed notebooks).}\label{tab:data}
+\centering\small
+\begin{tabular}{lrr}\toprule
+ & BANKING77 & CLINC150\\\midrule
+Intents & 77 & 150*\\
+Train pool & TBD & TBD\\
+Validation & TBD & TBD\\
+Test & TBD & TBD\\
+Class distribution & TBD & TBD\\\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize *Confirm actual OOS handling and label count.
+\end{table}
+\subsection{Five Existing Methods and Implementation}
+\todo{Insert the five actual method names, original citations, checkpoint and adaptation settings. Record mapping to executed notebooks. Do not count RNML ablations as five independent published baselines.}
+\subsection{Training Configuration and Reproducibility}
+\todo{Record actual model, tokenizer, PEFT settings, learning rate, epochs, batch, optimizer, seeds, hardware/software and computational limits. Compare matching settings; explicitly disclose deviations.}
+\subsection{Metrics and Controlled Experiments}
+\todo{Define accuracy and Macro-F1 if used; specify averaging, validation selection, uncertainty, training time and peak VRAM measurement. Separate v1 historical controls, v2 controls, component ablations and test evaluation.}
+\section{Results and Discussion}\label{sec:results}
+\subsection{Main Comparison}
+\begin{table*}[t]
+\caption{Primary held-out test comparison. TBD entries are not results; mark single-run versus repeated-run conditions.}\label{tab:main}
+\centering\small
+\begin{tabular}{lcccc}\toprule
+ & \multicolumn{2}{c}{BANKING77} & \multicolumn{2}{c}{CLINC150}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Method & Accuracy & Macro-F1 & Accuracy & Macro-F1\\\midrule
+Existing method 1 & -- & -- & -- & --\\
+Existing method 2 & -- & -- & -- & --\\
+Existing method 3 & -- & -- & -- & --\\
+Existing method 4 & -- & -- & -- & --\\
+Existing method 5 & -- & -- & -- & --\\
+RNML v1 (historical) & -- & -- & -- & --\\
+RNML v2 (pending) & -- & -- & -- & --\\\bottomrule
+\end{tabular}
+\end{table*}
+\todo{Compare only matched test conditions in Table~\ref{tab:main}; report your own results separately from published results. Explain cross-dataset differences and uncertainty.}
+\subsection{Historical v1 Controls and v2 Component Analysis}
+\todo{Retain the 36 v1 runs. Summarize Standard LoRA, Standard Margin, Fixed 1.0, Fixed 0.7, Random Control and RNML across three seeds and two datasets where verified. Add actual v2 matched controls/component removals. Separate validation from test and do not duplicate historical controls as new runs.}
+\begin{figure}[t]
+\centering
+\figplaceholder{fig02_ablation.pdf}{Verified component-control results only}
+\caption{Placeholder for controlled component analysis.}\label{fig:ablation}
+\end{figure}
+\subsection{Error Analysis and Qualitative Examples}
+\todo{Analyse paired predictions, corrections, regressions and shared errors; sample representative examples; distinguish likely ambiguity from verified label errors. Explain mechanisms and limitations based on evidence.}
+\begin{figure}[t]
+\centering
+\figplaceholder{fig03_confusion.pdf}{Selected confusion pairs / error overlap}
+\caption{Placeholder for a diagnostic error plot.}\label{fig:confusion}
+\end{figure}
+\subsection{Efficiency and Discussion}
+\todo{Compare resource measurements under matched hardware; discuss accuracy/efficiency trade-offs, alternative explanations, data dependence and limitations. Relate evidence to research questions and prior work.}
+\section{Conclusion}\label{sec:conclusion}
+\todo{Write after results are frozen: answer research questions, state supported contribution, limitations and future work. Avoid unsupported superiority claims.}
+\section*{AI Usage Declaration}
+\todo{Disclose actual tools and permitted uses (e.g. organisation and limited programming support); verify that research design, interpretation and writing comply with Amber rules.}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+% Mandatory experimental evidence: one page per required method-dataset combination.
+% Replace placeholder names with exact method and notebook identities, and insert actual evidence.
+% If both v1 and v2 are treated as separate evaluated methods, include both pairs of pages.
+\clearpage
+\appendices
+\newcommand{\evidencepage}[3]{%
+\section{#1 -- #2}
+\textbf{Notebook:} \todo{Exact executed notebook filename.}\\
+\textbf{Protocol:} \todo{Seed(s), split, configuration and evaluation condition.}\\
+\textbf{Quantitative output:} \todo{Insert final notebook metric output and relevant resource metrics.}\\
+\textbf{Qualitative output (if relevant):} \todo{Insert representative actual notebook outputs.}\\
+\IfFileExists{figures/#3}{\begin{center}\includegraphics[width=\columnwidth,height=.55\textheight,keepaspectratio]{#3}\end{center}}{\textit{Evidence file pending: \texttt{\detokenize{#3}}.}}%
+}
+\evidencepage{Existing Method 1}{BANKING77}{app01.pdf}\clearpage
+\evidencepage{Existing Method 1}{CLINC150}{app02.pdf}\clearpage
+\evidencepage{Existing Method 2}{BANKING77}{app03.pdf}\clearpage
+\evidencepage{Existing Method 2}{CLINC150}{app04.pdf}\clearpage
+\evidencepage{Existing Method 3}{BANKING77}{app05.pdf}\clearpage
+\evidencepage{Existing Method 3}{CLINC150}{app06.pdf}\clearpage
+\evidencepage{Existing Method 4}{BANKING77}{app07.pdf}\clearpage
+\evidencepage{Existing Method 4}{CLINC150}{app08.pdf}\clearpage
+\evidencepage{Existing Method 5}{BANKING77}{app09.pdf}\clearpage
+\evidencepage{Existing Method 5}{CLINC150}{app10.pdf}\clearpage
+\evidencepage{RNML v1}{BANKING77}{app11_v1_banking.pdf}\clearpage
+\evidencepage{RNML v1}{CLINC150}{app12_v1_clinc.pdf}\clearpage
+\evidencepage{RNML v2}{BANKING77}{app13_v2_banking.pdf}\clearpage
+\evidencepage{RNML v2}{CLINC150}{app14_v2_clinc.pdf}
+\end{document}
