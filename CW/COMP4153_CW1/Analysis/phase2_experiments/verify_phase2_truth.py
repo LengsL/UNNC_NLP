@@ -18,6 +18,7 @@ P2_DIR = Path(__file__).resolve().parent
 
 TRUTH_JSON = P2_DIR / "Phase2_Single_Source_of_Truth.json"
 TRUTH_MD = P2_DIR / "Phase2_Single_Source_of_Truth.md"
+APPENDIX_FACTS_JSON = P2_DIR / "appendix_verified_facts.json"
 
 NB_ORDER = [
     "01_SetFit_banking77.ipynb",
@@ -138,6 +139,7 @@ def verify_and_extract_notebooks() -> tuple[dict, float]:
                     "errors": int((true_arr != pred_arr).sum()),
                     "true_ids": true_arr,
                     "pred_ids": pred_arr,
+                    "raw_records": recs,
                     "configuration": cfg,
                 }
                 if split == "validation":
@@ -203,16 +205,17 @@ def main():
                 key = r["variant"] if r["variant"] else str(r["method"]).lower()
                 split_dict[ds].setdefault(key, {})[r["train_seed"]] = r
 
-    # Merge T0-2 additional seeds (`pissa` s123,456 and `full_ft` s42,123,456)
+    # Merge T0-2 supplementary FP16 runs WITHOUT overwriting FP32 notebook PiSSA s42
     for r in t02["runs"].values():
         ds = r["dataset"]
         m = r["method"]
         s = int(r["seed"])
         if m not in ("pissa", "full_ft"):
             continue
-        official_test[ds].setdefault(m, {})[s] = {
+        store_key = "pissa_fp16" if m == "pissa" else "full_ft"
+        official_test[ds].setdefault(store_key, {})[s] = {
             "dataset": ds.upper(),
-            "method": m,
+            "method": store_key,
             "train_seed": s,
             "accuracy": r["test_accuracy"],
             "macro_f1": r["test_macro_f1"],
@@ -223,6 +226,7 @@ def main():
             "total_parameters": r["total_parameters"],
             "train_seconds": r["train_seconds"],
             "train_peak_mib": r["train_peak_mib"],
+            "precision": "fp16",
         }
 
     # Compute paired Official Test statistics vs `standard_lora` (Seed 42 single & 3-seed)
@@ -232,7 +236,7 @@ def main():
         y = test_true_y[ds]
         n_cls = 77 if ds == "banking77" else 150
         lora_42 = official_test[ds]["standard_lora"][42]["pred_ids"]
-        for cand in ("setfit", "fastfit", "lora", "pissa", "full_ft", "cebc", "rnml_v1", "rnml_v2"):
+        for cand in ("setfit", "fastfit", "lora", "pissa", "pissa_fp16", "full_ft", "cebc", "rnml_v1", "rnml_v2"):
             if cand in official_test[ds] and 42 in official_test[ds][cand]:
                 if cand == "standard_lora":
                     continue
@@ -240,8 +244,8 @@ def main():
                 st.update(dataset=ds, ref="standard_lora", cand=cand, seed=42)
                 paired_seed42.append(st)
 
-        # 3-seed paired pooled McNemar for RNML/PiSSA/Full-FT vs standard_lora
-        for cand in ("pissa", "full_ft", "rnml_v1", "rnml_v2"):
+        # 3-seed paired pooled McNemar vs standard_lora
+        for cand in ("pissa_fp16", "full_ft", "standard_margin_control", "task_margin_only", "rnml_v1", "rnml_v2"):
             if all(s in official_test[ds].get(cand, {}) for s in (42, 123, 456)):
                 tc, tg = 0, 0
                 deltas = []
@@ -258,10 +262,132 @@ def main():
                     "corrections": tc, "regressions": tg, "pooled_mcnemar_p": p_pool,
                 })
 
-    for lst, pkey in ((paired_seed42, "mcnemar_p"), (paired_3seed_pooled, "pooled_mcnemar_p")):
-        holmed = holm_adjust([x[pkey] for x in lst])
-        for x, hp in zip(lst, holmed):
-            x["holm_p"] = hp
+    # Apply Holm-Bonferroni within clean, non-redundant primary families:
+    # Seed-42 family (submitted baseline notebooks vs LoRA s42: setfit, fastfit, pissa, cebc across 2 datasets = 8 tests)
+    # 3-seed pooled family (pissa_fp16, full_ft, rnml_v1, rnml_v2 across 2 datasets = 8 tests; plus full 12-test check)
+    s42_primary = [x for x in paired_seed42 if x["cand"] in ("setfit", "fastfit", "pissa", "cebc")]
+    for x, hp in zip(s42_primary, holm_adjust([x["mcnemar_p"] for x in s42_primary])):
+        x["holm_p_primary8"] = hp
+    for x, hp in zip(paired_seed42, holm_adjust([x["mcnemar_p"] for x in paired_seed42])):
+        x["holm_p"] = hp
+
+    p3_core = [x for x in paired_3seed_pooled if x["cand"] in ("pissa_fp16", "full_ft", "rnml_v1", "rnml_v2")]
+    for x, hp in zip(p3_core, holm_adjust([x["pooled_mcnemar_p"] for x in p3_core])):
+        x["holm_p_core8"] = hp
+    for x, hp in zip(paired_3seed_pooled, holm_adjust([x["pooled_mcnemar_p"] for x in paired_3seed_pooled])):
+        x["holm_p"] = hp
+
+    # Build verified Appendix facts directly from each submitted notebook's records
+    from collections import Counter
+    from sklearn.metrics import precision_recall_fscore_support
+    import os, sys
+    os.environ.setdefault("HF_HOME", str(ROOT / ".cache" / "huggingface"))
+    os.environ.setdefault("HF_HUB_OFFLINE", "1")
+    os.environ.setdefault("HF_DATASETS_OFFLINE", "1")
+    sys.path.insert(0, str(P2_DIR))
+    from run_t0_2_and_t2 import load_protocol_full
+
+    test_text_lookup = {}
+    for ds_k in ("banking77", "clinc150"):
+        _, _, test_df, _, _ = load_protocol_full(ds_k)
+        test_text_lookup[ds_k.upper()] = dict(zip(test_df["source_id"].astype(str), test_df["text"].astype(str)))
+
+    appendix_facts = {}
+    for fname in NB_ORDER:
+        info = nb_summary[fname]
+        val_recs = info["val_records"]
+        test_recs = info["test_records"]
+        if fname.startswith(("11_", "12_")):
+            # RNML notebooks: store 3-seed summary for all 9 variants + Seed 42 RNML v2 error analysis
+            by_var_test = {}
+            by_var_val = {}
+            s42_v2 = None
+            for r in val_recs:
+                by_var_val.setdefault(r["variant"], []).append(r)
+            for r in test_recs:
+                by_var_test.setdefault(r["variant"], []).append(r)
+                if r["variant"] == "rnml_v2" and r["train_seed"] == 42:
+                    s42_v2 = r
+            target_rec = s42_v2
+            summary_variants = {}
+            for var, rlist in sorted(by_var_test.items()):
+                accs = [100.0 * x["accuracy"] for x in sorted(rlist, key=lambda z: z["train_seed"])]
+                f1s = [100.0 * x["macro_f1"] for x in sorted(rlist, key=lambda z: z["train_seed"])]
+                summary_variants[var] = {
+                    "test_acc_mean": round(float(np.mean(accs)), 4),
+                    "test_acc_sd": round(float(np.std(accs, ddof=1)), 4),
+                    "test_f1_mean": round(float(np.mean(f1s)), 4),
+                    "test_f1_sd": round(float(np.std(f1s, ddof=1)), 4),
+                    "test_errors_3seed": int(sum(x["errors"] for x in rlist)),
+                }
+        else:
+            target_rec = test_recs[0]
+            summary_variants = None
+
+        recs = target_rec["raw_records"]
+        ds_u = target_rec["dataset"]
+        n_cls = 77 if ds_u == "BANKING77" else 150
+        true_arr = target_rec["true_ids"]
+        pred_arr = target_rec["pred_ids"]
+        id2name = {int(r["true_class_id"]): str(r["true_intent"]) for r in recs}
+        cids = sorted(id2name)
+        _, _, f1s, _ = precision_recall_fscore_support(true_arr, pred_arr, labels=cids, zero_division=0)
+        lowest10 = [
+            {"intent": id2name[c], "f1_pct": round(100.0 * float(f), 2)}
+            for f, c in sorted(zip(f1s, cids))[:10]
+        ]
+        err_rows = [r for r in recs if int(r["true_class_id"]) != int(r["predicted_class_id"])]
+        conf_cnt = Counter((str(r["true_intent"]), str(r["predicted_intent"])) for r in err_rows)
+        top8 = [
+            {"true_intent": a, "predicted_intent": b, "count": int(cnt)}
+            for (a, b), cnt in conf_cnt.most_common(8)
+        ]
+        # Select 3 diverse representative Test error examples from top distinct confusion pairs
+        rep_examples = []
+        seen_pairs = set()
+        for (a, b), _ in conf_cnt.most_common(15):
+            if len(rep_examples) >= 3:
+                break
+            if (a, b) in seen_pairs:
+                continue
+            for r in err_rows:
+                if str(r["true_intent"]) == a and str(r["predicted_intent"]) == b:
+                    sid = str(r.get("source_id", ""))
+                    raw_txt = r.get("text") or test_text_lookup[ds_u].get(sid, "")
+                    txt = " ".join(str(raw_txt).split())
+                    if len(txt) >= 12:
+                        rep_examples.append({
+                            "source_id": sid,
+                            "text": txt,
+                            "true_intent": a,
+                            "predicted_intent": b,
+                        })
+                        seen_pairs.add((a, b))
+                        break
+
+        val_single = None if fname.startswith(("11_", "12_")) else {
+            "accuracy_pct": round(100.0 * val_recs[0]["accuracy"], 2),
+            "macro_f1_pct": round(100.0 * val_recs[0]["macro_f1"], 2),
+            "errors": int(val_recs[0]["errors"]),
+        }
+        test_single = {
+            "accuracy_pct": round(100.0 * target_rec["accuracy"], 2),
+            "macro_f1_pct": round(100.0 * target_rec["macro_f1"], 2),
+            "errors": int(target_rec["errors"]),
+        }
+        appendix_facts[fname] = {
+            "dataset": ds_u,
+            "method": target_rec["method"],
+            "val_s42": val_single,
+            "test_s42": test_single,
+            "variants_3seed": summary_variants,
+            "lowest10_f1": lowest10,
+            "top8_confusions": top8,
+            "representative_errors": rep_examples,
+        }
+
+    APPENDIX_FACTS_JSON.write_text(json.dumps(appendix_facts, indent=2), encoding="utf-8")
+    print(f"WRITTEN -> {APPENDIX_FACTS_JSON}", flush=True)
 
     # Serialize clean JSON without giant prediction arrays
     def strip_arrays(d):
@@ -270,7 +396,7 @@ def main():
             out[ds] = {}
             for m, sdict in mdict.items():
                 out[ds][m] = {
-                    str(s): {k: v for k, v in rec.items() if k not in ("true_ids", "pred_ids")}
+                    str(s): {k: v for k, v in rec.items() if k not in ("true_ids", "pred_ids", "raw_records")}
                     for s, rec in sorted(sdict.items())
                 }
         return out
@@ -296,7 +422,7 @@ def main():
         "|---|---|---|---:|---:|---:|---:|",
     ]
     for ds in ("banking77", "clinc150"):
-        order = ["setfit", "fastfit", "cebc", "lora", "pissa", "full_ft", "standard_lora", "rnml_v1", "rnml_v2"]
+        order = ["setfit", "fastfit", "cebc", "lora", "pissa", "pissa_fp16", "full_ft", "standard_lora", "standard_margin_control", "task_margin_only", "rnml_v1", "rnml_v2"]
         for m in order:
             sdict = official_test[ds].get(m, {})
             if not sdict:

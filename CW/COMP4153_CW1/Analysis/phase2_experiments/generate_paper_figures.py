@@ -171,49 +171,124 @@ def extract_notebook_resources() -> dict:
     return res
 
 
+def shorten_intent(name: str, max_len: int = 24) -> str:
+    rep = [
+        ("balance_not_updated_after_bank_transfer", "bal_not_upd_bank_xfer"),
+        ("balance_not_updated_after_cheque_or_cash_deposit", "bal_not_upd_cash_dep"),
+        ("direct_debit_payment_not_recognised", "direct_debit_not_recog"),
+        ("transfer_not_received_by_recipient", "xfer_not_recv_recip"),
+        ("card_payment_not_recognised", "card_pmt_not_recog"),
+        ("card_payment_fee_charged", "card_pmt_fee_chg"),
+        ("supported_cards_and_currencies", "supp_cards_currencies"),
+        ("get_disposable_virtual_card", "get_disp_virt_card"),
+        ("disposable_card_limits", "disp_card_limits"),
+        ("virtual_card_not_working", "virt_card_not_wrk"),
+        ("getting_virtual_card", "get_virt_card"),
+        ("unable_to_verify_identity", "unable_verify_id"),
+        ("verify_my_identity", "verify_my_id"),
+        ("why_verify_identity", "why_verify_id"),
+        ("card_delivery_estimate", "card_deliv_est"),
+        ("beneficiary_not_allowed", "benefic_not_allow"),
+        ("declined_card_payment", "declined_card_pmt"),
+        ("reverted_card_payment?", "reverted_card_pmt?"),
+        ("transfer_fee_charged", "xfer_fee_charged"),
+        ("ingredient_substitution", "ingredient_subst"),
+        ("shopping_list_update", "shopping_list_upd"),
+        ("restaurant_suggestion", "restaurant_sugg"),
+        ("restaurant_reservation", "restaurant_res"),
+        ("schedule_maintenance", "schedule_maint"),
+        ("fiat_currency_support", "fiat_curr_support"),
+        ("lost_or_stolen_card", "lost_stolen_card"),
+    ]
+    out = name
+    for old, new in rep:
+        if out == old:
+            out = new
+            break
+    if len(out) > max_len:
+        out = out[: max_len - 1].rstrip("_") + "…"
+    return out
+
+
 def plot_fig01_pipeline() -> None:
-    fig, ax = plt.subplots(figsize=(7.0, 2.35))
-    ax.set_xlim(0, 100)
-    ax.set_ylim(0, 34)
+    fig, ax = plt.subplots(figsize=(7.6, 2.72))
+    ax.set_xlim(0, 108)
+    ax.set_ylim(0, 39)
     ax.axis("off")
 
-    def box(x, y, w, h, title, body, fc="#F4F6F9", ec="#2B4C7E", lw=1.1):
-        p = patches.FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.5,rounding_size=1.0",
-                                   facecolor=fc, edgecolor=ec, linewidth=lw)
+    def box(x, y, w, h, title, body, fc="#F4F6F9", ec="#2B4C7E", lw=1.15):
+        p = patches.FancyBboxPatch(
+            (x, y), w, h,
+            boxstyle="round,pad=0.45,rounding_size=1.0",
+            facecolor=fc, edgecolor=ec, linewidth=lw, zorder=3,
+        )
         ax.add_patch(p)
-        ax.text(x + w / 2, y + h - 2.3, title, ha="center", va="top", fontsize=8.0, fontweight="bold", color=ec)
-        ax.text(x + w / 2, y + h / 2 - 1.3, body, ha="center", va="center", fontsize=7.0, color="#1F2933", linespacing=1.25)
+        ax.text(x + w / 2, y + h - 1.2, title, ha="center", va="top",
+                fontsize=7.8, fontweight="bold", color=ec, zorder=4)
+        ax.text(x + w / 2, y + (h - 3.6) / 2, body, ha="center", va="center",
+                fontsize=6.9, color="#1F2933", linespacing=1.28, zorder=4)
 
-    def arrow(x1, y1, x2, y2, lbl="", dy=1.2):
-        ax.annotate("", xy=(x2, y2), xytext=(x1, y1),
-                    arrowprops=dict(arrowstyle="-|>", color="#374151", lw=1.1, shrinkA=0, shrinkB=0))
+    def arrow(x1, y1, x2, y2, lbl="", lx=None, ly=None, col="#374151", ls="-"):
+        ax.annotate(
+            "", xy=(x2, y2), xytext=(x1, y1), zorder=2,
+            arrowprops=dict(arrowstyle="-|>", color=col, lw=1.15, linestyle=ls, shrinkA=0, shrinkB=0),
+        )
         if lbl:
-            ax.text((x1 + x2) / 2, (y1 + y2) / 2 + dy, lbl, ha="center", va="bottom", fontsize=6.7, color="#374151")
+            tx = (x1 + x2) / 2 if lx is None else lx
+            ty = (y1 + y2) / 2 if ly is None else ly
+            ax.text(tx, ty, lbl, ha="center", va="center", fontsize=6.6, color=col, zorder=5,
+                    bbox=dict(boxstyle="round,pad=0.15", facecolor="white", edgecolor="none", alpha=0.88))
 
-    # Left column: Pool & Graph construction
-    box(1.5, 19, 20, 12.5, "1. Frozen Training Pool", "Deduplicated Pool\nB77: 8,996 | C150: 14,995\n(Val & Test strictly unseen)", fc="#EDF2F7", ec="#1E3A8A")
-    box(1.5, 2.5, 20, 12.5, "2. Pool OOF Task Graph", "3-Fold LoRA OOF Confusions\nRank by error rate, count, ID\nB77: 329 edges | C150: 390\n(Row mask + empty = -1)", fc="#EBF8FF", ec="#2B6CB0")
-    arrow(11.5, 19, 11.5, 15.5)
+    # Left column: Pool & OOF Task Graph
+    box(1.0, 23.0, 20.5, 14.0, "1. Frozen Training Pool",
+        "Deduplicated Pool only\nB77: 8,996 | C150: 14,995\n(Val & Test strictly unseen)",
+        fc="#EDF2F7", ec="#1E3A8A")
+    box(1.0, 3.0, 20.5, 14.5, "2. Pool OOF Task Graph",
+        "3-Fold LoRA OOF Confusions\nRank: error rate, count, ID\nB77: 329 edges | C150: 390\n" + r"Unused slot $= -1$, mask $\mathbf{M}$",
+        fc="#EBF8FF", ec="#2B6CB0")
+    arrow(11.25, 22.5, 11.25, 18.0, "3-fold\nOOF", lx=16.0, ly=20.25, col="#2B6CB0")
 
     # Center: LoRA backbone
-    box(26.5, 11, 21.5, 16, "3. RoBERTa-base + LoRA", "Rank r=8, alpha=16 (Q, V)\n+ Dense Classification Head\nTrainable: 0.75% (B77)\n / 0.80% (C150) params", fc="#F7FAFC", ec="#111827", lw=1.3)
-    arrow(21.5, 24.5, 26.5, 21.5, "Pool texts")
+    box(28.5, 13.5, 21.0, 15.5, "3. RoBERTa-base + LoRA",
+        "Rank " + r"$r=8, \alpha=16$" + " (Q, V)\n+ Dense Classification Head\nTrainable: 0.75% (B77)\n/ 0.80% (C150) params",
+        fc="#F7FAFC", ec="#111827", lw=1.3)
+    arrow(22.0, 29.0, 28.0, 24.5, "Pool\ntexts", lx=25.0, ly=28.8)
 
     # Right-top: Masked Margin Loss
-    box(54.5, 19, 24.5, 12.5, "4a. Masked Ranked Margin", "Top-5 schedule (1.0 .. 0.4)\nm_{y,k} = max_k(z_n + d_k) - z_y\nMasked mean via 1/B (empty=0)\nWeight lambda_m = 0.10", fc="#FFF5F5", ec="#9B2C2C")
-    arrow(48.0, 22.0, 54.5, 25.0, "logits z")
-    arrow(21.5, 8.8, 54.5, 22.0, "", dy=0)
+    box(58.0, 23.0, 27.0, 14.0, "4a. Masked Ranked Margin",
+        r"Top-5 schedule $\delta=(1.0,\dots,0.4)$" + "\n"
+        + r"$m_i = \max(0,\,\max_k(z_{i,G_{y_i,k}}+\delta_k)-z_{i,y_i})$" + "\n"
+        + r"Masked mean via $1/B$ (empty $\rightarrow 0$)" + "\n"
+        + r"Weight $\lambda_m = 0.10$",
+        fc="#FFF5F5", ec="#9B2C2C")
+    arrow(50.0, 24.5, 57.5, 29.5, r"logits $\mathbf{z}$", lx=53.5, ly=29.2)
+
+    # Clean orthogonal routed path from Box 2 (Task Graph) under Box 3 to Box 4a (never crosses Box 3)
+    ax.plot([22.0, 52.8, 52.8], [7.2, 7.2, 26.2], color="#2B6CB0", lw=1.1, ls="--", zorder=2)
+    ax.annotate("", xy=(57.5, 26.2), xytext=(52.8, 26.2), zorder=2,
+                arrowprops=dict(arrowstyle="-|>", color="#2B6CB0", lw=1.1, ls="--", shrinkA=0, shrinkB=0))
+    ax.text(39.0, 5.1, r"Static Pool graph $(\mathbf{G}_{\mathrm{task}}, \mathbf{M})$",
+            ha="center", va="center", fontsize=6.6, color="#2B6CB0", zorder=5)
 
     # Right-bottom: Prototype Attraction
-    box(54.5, 2.5, 24.5, 12.5, "4b. EMA Prototype Bank", "last hidden mean pool (L2)\nUpdate after step >= 1 epoch\nif correct & conf >= 0.80\nEMA m=0.95 | lambda_p = 0.01", fc="#F0FFF4", ec="#276749")
-    arrow(48.0, 15.0, 54.5, 8.8, "h[-1]")
+    box(58.0, 3.0, 27.0, 14.5, "4b. EMA Prototype Bank",
+        r"Last hidden masked-mean $\hat{\mathbf{u}}_i$ ($L_2$)" + "\n"
+        + r"Active after $t \geq W$ (1 epoch)" + "\n"
+        + r"Gate: correct & $\mathrm{conf} \geq 0.80$" + "\n"
+        + r"EMA $m=0.95$, weight $\lambda_p = 0.01$",
+        fc="#F0FFF4", ec="#276749")
+    arrow(50.0, 17.5, 57.5, 11.0, r"$\mathbf{H}_{-1}$", lx=54.6, ly=15.5)
 
     # Far right: Joint objective + Zero-overhead inference
-    box(83.5, 11, 15.0, 16, "5. Joint Loss\n& Inference", "L = CE + 0.1 L_mar\n    + 0.01 L_proto\n\nInference uses z\nonly (0 extra cost)", fc="#FAF5FF", ec="#553C9A", lw=1.2)
-    arrow(79.0, 24.5, 83.5, 20.5)
-    arrow(79.0, 8.8, 83.5, 16.5)
+    box(90.5, 11.0, 16.5, 18.0, "5. Joint Loss\n& Inference",
+        r"$\mathcal{L}_{\mathrm{CE}} + 0.10\,\mathcal{L}_{\mathrm{mar}}$" + "\n"
+        + r"$+\,0.01\,\mathcal{L}_{\mathrm{proto}}$" + "\n\nTest inference:\n"
+        + r"$\arg\max_c z_c$ only" + "\n(0 extra cost)",
+        fc="#FAF5FF", ec="#553C9A", lw=1.2)
+    arrow(85.5, 29.0, 90.0, 23.0)
+    arrow(85.5, 10.5, 90.0, 16.5)
 
-    fig.tight_layout(pad=0.2)
+    fig.tight_layout(pad=0.15)
     fig.savefig(FIG_DIR / "fig01_rnml_pipeline.pdf", format="pdf", bbox_inches="tight")
     plt.close(fig)
 
@@ -223,7 +298,7 @@ def plot_fig02_ablation() -> None:
     truth = json.loads((P2_DIR / "Phase2_Single_Source_of_Truth.json").read_text(encoding="utf-8"))
     t02 = json.loads((P2_DIR / "t0_2_t2_results.json").read_text(encoding="utf-8"))["runs"]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.15, 2.55), gridspec_kw={"width_ratios": [1.18, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.35, 2.72), gridspec_kw={"width_ratios": [1.18, 1.0]})
 
     # Panel (a): Regime Boundary ΔAcc vs matched Standard LoRA
     regimes = [
@@ -250,10 +325,12 @@ def plot_fig02_ablation() -> None:
             if shot == "full":
                 ref_acc = np.mean([100 * ot[ds]["standard_lora"][str(s)]["accuracy"] for s in (42, 123, 456)])
                 if mkey == "fastfit":
-                    # Seed 42 matched comparison
                     ref42 = 100 * ot[ds]["standard_lora"]["42"]["accuracy"]
                     cand42 = 100 * ot[ds]["fastfit"]["42"]["accuracy"]
                     vals.append(cand42 - ref42)
+                elif mkey == "pissa":
+                    cand_acc = np.mean([100 * ot[ds]["pissa_fp16"][str(s)]["accuracy"] for s in (42, 123, 456)])
+                    vals.append(cand_acc - ref_acc)
                 else:
                     cand_acc = np.mean([100 * ot[ds][mkey][str(s)]["accuracy"] for s in (42, 123, 456)])
                     vals.append(cand_acc - ref_acc)
@@ -262,22 +339,30 @@ def plot_fig02_ablation() -> None:
                 cand = np.mean([100 * t11[f"{ds}|{shot}|{mkey}|{s}"]["accuracy"] for s in (42, 123, 456)])
                 vals.append(cand - ref)
         offset = (mi - 1.5) * width
-        bars = ax1.bar(x + offset, vals, width=width * 0.92, label=mlabel, color=color, alpha=0.88, edgecolor="#111827", linewidth=0.35)
+        bars = ax1.bar(x + offset, vals, width=width * 0.90, label=mlabel, color=color,
+                       alpha=0.88, edgecolor="#111827", linewidth=0.35)
         for bi, b in enumerate(bars):
             v = vals[bi]
-            # Annotate significant RNML v2 few-shot gains and Full-Test
-            if mkey == "rnml_v2" and bi in (2, 3, 4):
-                star = "**" if bi in (3, 4) else ""
-                ax1.text(b.get_x() + b.get_width() / 2, v + (0.15 if v >= 0 else -0.55), f"{v:+.2f}{star}",
-                         ha="center", va="bottom" if v >= 0 else "top", fontsize=6.2, fontweight="bold", color="#991B1B")
+            bx = b.get_x() + b.get_width() / 2
+            if mkey == "rnml_v2" and bi == 2:
+                # B77 Full Test: plenty of clear space directly above bar
+                ax1.text(bx, v + 0.25, f"{v:+.2f}", ha="center", va="bottom",
+                         fontsize=6.5, fontweight="bold", color="#991B1B")
+            elif mkey == "rnml_v2" and bi in (3, 4):
+                # Offset neatly to the upper-left over PiSSA/RNML v1 bars so it has generous whitespace from FastFit
+                ax1.annotate(
+                    f"{v:+.2f}**", xy=(bx, v + 0.08), xytext=(bx - 0.34, v + 2.35),
+                    ha="center", va="bottom", fontsize=6.3, fontweight="bold", color="#991B1B",
+                    arrowprops=dict(arrowstyle="-", color="#991B1B", lw=0.75, shrinkA=1, shrinkB=1),
+                )
 
     ax1.axhline(0, color="#374151", linewidth=0.8, linestyle="--")
     ax1.set_xticks(x)
     ax1.set_xticklabels([r[0] for r in regimes])
     ax1.set_ylabel(r"$\Delta$ Accuracy vs LoRA (pp)")
     ax1.set_title("(a) Regime Boundary: Few-Shot vs Full-Pool Test", pad=6)
-    ax1.set_ylim(-3.2, 10.2)
-    ax1.legend(frameon=False, ncol=2, loc="upper right", handlelength=1.2, columnspacing=0.9)
+    ax1.set_ylim(-3.0, 10.4)
+    ax1.legend(frameon=False, ncol=2, loc="upper right", handlelength=1.1, columnspacing=0.8)
 
     # Panel (b): Anisotropy vs Calibration ECE (T2-1 & T2-2 Seed 42 Official Test)
     m_styles = [
@@ -287,34 +372,46 @@ def plot_fig02_ablation() -> None:
         ("rnml_v1", "RNML v1", "^", "#1F77B4"),
         ("rnml_v2", "RNML v2", "*", "#D62728"),
     ]
-    for ds, ds_lbl, fill in (("banking77", "B77", False), ("clinc150", "C150", True)):
+    pts = {}
+    for ds, fill in (("banking77", False), ("clinc150", True)):
         for mk, ml, marker, col in m_styles:
             r = t02[f"{ds}|{mk}|42"]
             aniso = r["t2_geometry"]["cls"]["mean_pairwise_cos_anisotropy"]
             ece = r["t2_calibration_test"]["ece_15bin"]
-            ms = 56 if marker == "*" else 34
+            pts[(ds, mk)] = (aniso, ece)
+            ms = 62 if marker == "*" else 34
             ax2.scatter(
                 aniso, ece, marker=marker, s=ms,
-                facecolor=col if fill else "white", edgecolor=col, linewidth=1.1,
-                label=f"{ds_lbl}: {ml}" if ds == "clinc150" else None,
-                zorder=4 if mk == "rnml_v2" else 3,
+                facecolor=col if fill else "white", edgecolor=col, linewidth=1.15,
+                label=ml if ds == "clinc150" else None,
+                zorder=5 if mk == "rnml_v2" else 3,
             )
-            # Subtle inline text labels for clean legibility
-            if ds == "banking77" and mk in ("full_ft", "standard_lora", "rnml_v2"):
-                dx, dy = (0.012, -0.005) if mk == "full_ft" else ((0.010, -0.012) if mk == "standard_lora" else (0.010, 0.004))
-                ax2.text(aniso + dx, ece + dy, f"B77 {ml}", fontsize=6.3, color=col)
-            if ds == "clinc150" and mk in ("full_ft", "rnml_v2"):
-                dx, dy = (0.012, 0.002) if mk == "full_ft" else (-0.075, -0.014)
-                ax2.text(aniso + dx, ece + dy, f"C150 {ml}", fontsize=6.3, color=col, fontweight="bold" if mk == "rnml_v2" else "normal")
 
+    # Crisp non-overlapping callouts placed strictly in open whitespace (clear of right-hand legend)
+    ax2.annotate("B77 Full-FT\n(ECE 0.158)", xy=pts[("banking77", "full_ft")], xytext=(0.032, 0.146),
+                 fontsize=6.3, color="#111827", arrowprops=dict(arrowstyle="-", color="#6B7280", lw=0.65))
+    ax2.annotate("C150 Full-FT\n(ECE 0.060)", xy=pts[("clinc150", "full_ft")], xytext=(0.022, 0.090),
+                 fontsize=6.3, color="#111827", arrowprops=dict(arrowstyle="-", color="#6B7280", lw=0.65))
+    ax2.annotate("B77 LoRA (0.051)", xy=pts[("banking77", "standard_lora")], xytext=(0.072, 0.040),
+                 fontsize=6.2, color="#4B5563", arrowprops=dict(arrowstyle="-", color="#6B7280", lw=0.65))
+    ax2.annotate("B77 RNML v2\n(0.059)", xy=pts[("banking77", "rnml_v2")], xytext=(0.095, 0.078),
+                 fontsize=6.3, fontweight="bold", color="#991B1B",
+                 arrowprops=dict(arrowstyle="-", color="#D62728", lw=0.7))
+    ax2.annotate("C150 PEFT cluster\n(RNML v2: 0.017)", xy=pts[("clinc150", "rnml_v2")], xytext=(0.032, 0.008),
+                 fontsize=6.3, fontweight="bold", color="#991B1B",
+                 arrowprops=dict(arrowstyle="-", color="#D62728", lw=0.7))
+
+    ax2.text(0.98, 0.96, "Open: B77  |  Filled: C150", transform=ax2.transAxes,
+             ha="right", va="top", fontsize=6.4, color="#374151",
+             bbox=dict(boxstyle="round,pad=0.22", facecolor="#F9FAFB", edgecolor="#D1D5DB", lw=0.6))
     ax2.set_xlabel("CLS Mean Pairwise Cosine Anisotropy")
     ax2.set_ylabel("Official Test ECE (15-bin)")
     ax2.set_title("(b) Representation Anisotropy vs Calibration ECE", pad=6)
     ax2.set_xlim(-0.015, 0.275)
-    ax2.set_ylim(0.0, 0.175)
-    ax2.legend(frameon=False, loc="center right", bbox_to_anchor=(1.0, 0.62), handletextpad=0.3, fontsize=6.8)
+    ax2.set_ylim(-0.004, 0.178)
+    ax2.legend(frameon=False, loc="upper right", bbox_to_anchor=(1.0, 0.86), handletextpad=0.3, fontsize=6.5)
 
-    fig.tight_layout(w_pad=1.6)
+    fig.tight_layout(w_pad=1.5)
     fig.savefig(FIG_DIR / "fig02_ablation.pdf", format="pdf", bbox_inches="tight")
     plt.close(fig)
 
@@ -416,7 +513,7 @@ def plot_appendix_figures(nb_res: dict) -> None:
         info = nb_res[fname]
         t_payloads = info["test_payloads"]
 
-        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.9, 2.65), gridspec_kw={"width_ratios": [1.05, 1.0]})
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.35, 2.85), gridspec_kw={"width_ratios": [1.06, 1.0]})
 
         if fname.startswith(("11_", "12_")):
             # Left panel: 9 factorial Official Test Mean +/- SD across 3 seeds
@@ -445,16 +542,20 @@ def plot_appendix_figures(nb_res: dict) -> None:
             means = [np.mean(v) for _, v in ordered]
             sds = [np.std(v, ddof=1) for _, v in ordered]
             cols = ["#D62728" if k == "rnml_v2" else ("#1F77B4" if k == "rnml_v1" else ("#4A5568" if k == "standard_lora" else "#A0AEC0")) for k, _ in ordered]
-            ax1.barh(y_pos, means, xerr=sds, color=cols, edgecolor="#111827", linewidth=0.4, capsize=2.5, height=0.65)
+            ax1.barh(y_pos, means, xerr=sds, color=cols, edgecolor="#111827", linewidth=0.4, capsize=2.5, height=0.64,
+                     error_kw=dict(ecolor="#1F2933", elinewidth=0.9))
             ax1.set_yticks(y_pos)
-            ax1.set_yticklabels([short.get(k, k) for k, _ in ordered], fontsize=7.0)
-            xmin = min(means) - 0.6
-            xmax = max(means) + 0.65
+            ax1.set_yticklabels([short.get(k, k) for k, _ in ordered], fontsize=7.2)
+            xmin = min(m - sd for m, sd in zip(means, sds)) - 0.30
+            xmax_bar = max(m + sd for m, sd in zip(means, sds))
+            span = max(0.6, xmax_bar - xmin)
+            xmax = xmax_bar + span * 0.34
             ax1.set_xlim(xmin, xmax)
             ax1.set_xlabel("Official Test Accuracy (%)")
-            ax1.set_title("9-Condition 3-Seed Mean ± SD", fontsize=8.3)
-            for yp, m in zip(y_pos, means):
-                ax1.text(m + 0.05, yp, f"{m:.2f}%", va="center", ha="left", fontsize=6.5)
+            ax1.set_title("9-Condition 3-Seed Mean ± SD", fontsize=8.4)
+            # Place percentage label strictly to the RIGHT of the error bar cap (zero collision)
+            for yp, m, sd in zip(y_pos, means, sds):
+                ax1.text(m + sd + span * 0.03, yp, f"{m:.2f}%", va="center", ha="left", fontsize=6.8, color="#111827")
 
             recs = s42_v2
             ds_tag = "RNML v2 (s=42)"
@@ -466,33 +567,33 @@ def plot_appendix_figures(nb_res: dict) -> None:
             id2name = {int(r["true_class_id"]): r["true_intent"] for r in recs}
             cids = sorted(id2name)
             _, _, f1s, _ = precision_recall_fscore_support(true_arr, pred_arr, labels=cids, zero_division=0)
-            pairs_f1 = sorted(zip(f1s, [id2name[c][:22] for c in cids]))[:10]
+            pairs_f1 = sorted(zip(f1s, [shorten_intent(id2name[c], 22) for c in cids]))[:10]
             y_pos = np.arange(len(pairs_f1))
             ax1.barh(y_pos, [100 * f for f, _ in pairs_f1], color="#3182CE", edgecolor="#111827", linewidth=0.4, height=0.68)
             ax1.set_yticks(y_pos)
-            ax1.set_yticklabels([n for _, n in pairs_f1], fontsize=6.8)
-            ax1.set_xlim(0, 105)
+            ax1.set_yticklabels([n for _, n in pairs_f1], fontsize=6.9)
+            ax1.set_xlim(0, 108)
             ax1.set_xlabel("Per-Class Test F1 (%)")
-            ax1.set_title("Lowest-10 Per-Class Official Test F1", fontsize=8.3)
+            ax1.set_title("Lowest-10 Per-Class Official Test F1", fontsize=8.4)
             for yp, (f, _) in zip(y_pos, pairs_f1):
-                ax1.text(100 * f + 1.2, yp, f"{100*f:.1f}%", va="center", ha="left", fontsize=6.5)
+                ax1.text(100 * f + 1.5, yp, f"{100*f:.1f}%", va="center", ha="left", fontsize=6.7)
             ds_tag = f"{pl['metadata']['method']} (s=42)"
 
         # Right panel: Top-8 Official Test confusion pairs
-        err_cnt = Counter((r["true_intent"][:17], r["predicted_intent"][:17]) for r in recs if not r["correct"])
+        err_cnt = Counter((shorten_intent(r["true_intent"], 18), shorten_intent(r["predicted_intent"], 18)) for r in recs if not r["correct"])
         top8 = err_cnt.most_common(8)[::-1]
         yc = np.arange(len(top8))
-        ax2.barh(yc, [c for _, c in top8], color="#DD6B20", edgecolor="#111827", linewidth=0.4, height=0.65)
+        ax2.barh(yc, [c for _, c in top8], color="#DD6B20", edgecolor="#111827", linewidth=0.4, height=0.64)
         ax2.set_yticks(yc)
-        ax2.set_yticklabels([f"{a} -> {b}" for (a, b), _ in top8], fontsize=6.5)
+        ax2.set_yticklabels([f"{a} -> {b}" for (a, b), _ in top8], fontsize=6.6)
         ax2.set_xlabel("Test Error Count")
-        ax2.set_title(f"Top-8 Test Confusions ({ds_tag})", fontsize=8.3)
-        xmax2 = max([c for _, c in top8], default=1) * 1.22
+        ax2.set_title(f"Top-8 Test Confusions ({ds_tag})", fontsize=8.4)
+        xmax2 = max([c for _, c in top8], default=1) * 1.24
         ax2.set_xlim(0, xmax2)
         for yp, (_, c) in zip(yc, top8):
-            ax2.text(c + xmax2 * 0.02, yp, str(c), va="center", ha="left", fontsize=6.8)
+            ax2.text(c + xmax2 * 0.025, yp, str(c), va="center", ha="left", fontsize=6.9)
 
-        fig.tight_layout(w_pad=1.4)
+        fig.tight_layout(w_pad=1.6)
         fig.savefig(out_path, format="pdf", bbox_inches="tight")
         plt.close(fig)
 

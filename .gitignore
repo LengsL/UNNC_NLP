@@ -63,6 +63,15 @@ logs/
 Thumbs.db
 desktop.ini
 
+# ===== LaTeX 编译临时文件 =====
+*.aux
+*.bbl
+*.blg
+*.out
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+
 # ===== 其他 =====
 *.bak
 *.tmp

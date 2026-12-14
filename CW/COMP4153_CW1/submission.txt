@@ -1,0 +1,169 @@
+================================================================================
+COMP4153 Natural Language Processing — Coursework 1
+Source Code Submission & Local Deployment Guide
+================================================================================
+
+Student Name : [Fill in Student Name]
+Student ID   : [Fill in Student ID]
+Module       : COMP4153 Natural Language Processing (Autumn 2026–2027)
+Paper Title  : Rank-Aware Neighbour Margin Learning for Fine-Grained Intent
+               Classification: A Controlled Regime-Boundary and Mechanism
+               Diagnostic
+
+--------------------------------------------------------------------------------
+1. REMOTE REPOSITORY ACCESS (WHY A LINK IS SUBMITTED)
+--------------------------------------------------------------------------------
+Because the Moodle source-code upload limit is 10 MB and the 12 fully executed
+Jupyter notebooks (with complete retained Official Test and 3-seed factorial
+prediction payloads for zero-discrepancy verification) total ~37.8 MB compressed,
+the full source code is hosted in the public GitHub repository below as permitted
+by the module convenor:
+
+  Repository URL : https://github.com/LengsL/UNNC_NLP
+  Branch         : main
+  Notebooks Dir  : CW/COMP4153_CW1/notebooks/
+  Paper Source   : CW/RNML_IEEE_Outline/RNML_IEEE_Outline/
+  Diagnostics    : CW/COMP4153_CW1/Analysis/
+
+Direct browser view of the 12 executed notebooks:
+  https://github.com/LengsL/UNNC_NLP/tree/main/CW/COMP4153_CW1/notebooks
+
+--------------------------------------------------------------------------------
+2. MAPPING OF THE 12 EXECUTED NOTEBOOKS TO PAPER APPENDICES (A–L)
+--------------------------------------------------------------------------------
+Every notebook is self-contained, runs independently from top to bottom, retains
+its genuine executed Validation & Official Test outputs (FINAL_TEST = True), and
+corresponds 1-to-1 with Appendices A–L in the submitted PDF:
+
+  App. | Notebook File                  | Kernel       | Official Test Acc (F1)
+  -----+--------------------------------+--------------+------------------------
+   A   | 01_SetFit_banking77.ipynb      | cw1_setfit   | 87.79% (87.51%)
+   B   | 02_SetFit_clinc150.ipynb       | cw1_setfit   | 93.47% (93.45%)
+   C   | 03_FastFit_banking77.ipynb     | cw1_fastfit  | 89.12% (89.07%)
+   D   | 04_FastFit_clinc150.ipynb      | cw1_fastfit  | 94.09% (94.08%)
+   E   | 05_LoRA_banking77.ipynb        | NLP_CW1      | 90.13% (90.12%)
+   F   | 06_LoRA_clinc150.ipynb         | NLP_CW1      | 95.16% (95.11%)
+   G   | 07_PiSSA_banking77.ipynb       | NLP_CW1      | 89.64% (89.65%)
+   H   | 08_PiSSA_clinc150.ipynb        | NLP_CW1      | 94.71% (94.66%)
+   I   | 09_CEBC_banking77.ipynb        | NLP_CW1      | 85.65% (85.32%)
+   J   | 10_CEBC_clinc150.ipynb         | NLP_CW1      | 90.87% (90.71%)
+   K   | 11_RNML_banking77.ipynb        | NLP_CW1      | 90.17±0.25% (RNML v2)
+   L   | 12_RNML_clinc150.ipynb         | NLP_CW1      | 95.04±0.23% (RNML v2)
+
+Note on large RNML notebooks (11 & 12):
+  11_RNML_banking77.ipynb (45.2 MiB) and 12_RNML_clinc150.ipynb (84.7 MiB)
+  embed all 3 Pool OOF folds, 27 Validation runs, and 27 Official Test runs
+  (9 factorial conditions x 3 seeds) as structured JSON outputs so every
+  metric, bootstrap CI, and Holm-adjusted McNemar p-value can be recomputed
+  offline with 0.000e+00 discrepancy. GitHub's web viewer does not render
+  notebooks >10 MB; please clone the repository locally to open them in
+  JupyterLab or VS Code.
+
+--------------------------------------------------------------------------------
+3. STEP-BY-STEP LOCAL DEPLOYMENT & REPRODUCTION GUIDE
+--------------------------------------------------------------------------------
+Tested Hardware & OS:
+  - OS     : Windows 11 (compatible with Linux / macOS with CUDA GPU)
+  - GPU    : NVIDIA GeForce RTX 4070 (12 GB VRAM; >=8 GB VRAM required, run
+             serially on a single GPU; FastFit BANKING77 peaks at ~6.46 GiB)
+  - Python : 3.11.18 (CUDA 12.6)
+
+Step 1 — Clone the repository locally
+-------------------------------------
+  git clone https://github.com/LengsL/UNNC_NLP.git
+  cd UNNC_NLP
+
+Step 2 — Create the three isolated Python 3.11 virtual environments
+-------------------------------------------------------------------
+Three environments are used solely to resolve upstream Hugging Face
+`transformers` version incompatibilities (`setfit==1.2.0` requires
+`transformers>=5.x`, whereas `peft==0.13.2` and `fast-fit==1.2.1` require
+`transformers==4.44.2`).
+
+  (a) Core environment `NLP_CW1` (Notebooks 05–12 and Analysis scripts):
+      python -m venv .venv/cw1_main
+      # Windows PowerShell: .\.venv\cw1_main\Scripts\Activate.ps1
+      # Linux/macOS:        source .venv/cw1_main/bin/activate
+      pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu126
+      pip install -r CW/COMP4153_CW1/requirements.txt
+      python -m ipykernel install --user --name NLP_CW1 --display-name "NLP_CW1"
+
+  (b) SetFit environment `cw1_setfit` (Notebooks 01–02):
+      python -m venv .venv/cw1_setfit
+      # Activate .venv/cw1_setfit, then:
+      pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu126
+      pip install setfit==1.2.0 sentence-transformers==6.2.0 transformers==5.22.1 \
+                  datasets==5.1.0 huggingface-hub==2.4.0 scikit-learn==1.9.1 \
+                  pandas numpy scipy matplotlib nbformat ipykernel
+      python -m ipykernel install --user --name cw1_setfit --display-name "cw1_setfit"
+
+  (c) FastFit environment `cw1_fastfit` (Notebooks 03–04):
+      python -m venv .venv/cw1_fastfit
+      # Activate .venv/cw1_fastfit, then:
+      pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu126
+      pip install fast-fit==1.2.1 transformers==4.44.2 datasets==2.21.0 \
+                  accelerate==0.34.2 scikit-learn pandas numpy scipy matplotlib \
+                  nbformat ipykernel
+      python -m ipykernel install --user --name cw1_fastfit --display-name "cw1_fastfit"
+
+Step 3 — Launch JupyterLab and inspect or reproduce any notebook
+----------------------------------------------------------------
+  jupyter lab CW/COMP4153_CW1/notebooks
+
+  - Select the matching kernel shown in Section 2 (`NLP_CW1`, `cw1_setfit`, or
+    `cw1_fastfit`).
+  - Datasets (`PolyAI/banking77`, official CLINC150 `data_full.json` verified
+    by SHA-256 `36923c3705a59e08fe9c3883d8bc2dd966ef93e22cb78ac41171782a698d56e0`)
+    and pretrained checkpoints (`all-MiniLM-L6-v2`, `roberta-base`,
+    `bert-base-uncased`) are downloaded automatically on first run when online.
+  - Setup cells check installed package versions automatically (`INSTALL_MISSING`
+    defaults to `False` so your environment is never modified unexpectedly; set
+    to `True` if you want in-notebook auto-installation).
+  - For 11_RNML_banking77.ipynb and 12_RNML_clinc150.ipynb:
+      * RUN_MODE = "verify"    -> CPU-only verification of embedded records,
+                                  protocol invariants, and statistical tests.
+      * RUN_MODE = "reproduce" -> Full CUDA reproduction (3 OOF folds + 27 Val
+                                  + 27 Official Test fits when FINAL_TEST=True).
+
+Step 4 — Optional fast automated verification (CPU-only, ~30 seconds)
+---------------------------------------------------------------------
+Using the `NLP_CW1` environment from the repository root:
+
+  # 1. Independently recompute all Val/Test accuracies, Macro-F1, bootstrap CIs,
+  #    and Holm-adjusted McNemar p-values from the 12 notebook outputs:
+  python CW/COMP4153_CW1/Analysis/phase2_experiments/verify_phase2_truth.py
+
+  # 2. Regenerate all 15 vector PDF figures (fig01–fig03, app01–app12):
+  python CW/COMP4153_CW1/Analysis/phase2_experiments/generate_paper_figures.py
+
+  # 3. Run the Phase 5 paper/notebook traceability & UK-English audit:
+  python CW/COMP4153_CW1/Analysis/phase2_experiments/final_audit_phase5.py
+
+Supplementary controlled studies reported in Tables III–VI of the paper (5/10-shot
+few-shot sweeps, RNML v2 mechanism ablations, manual 4-category audit of 86 shared
+errors, 3-epoch Full-FT RoBERTa-base, 3-seed FP16 PiSSA, under-converged vs.
+converged BERT-base second backbone, calibration/ECE, CLINC150 OOS detection, and
+trained-state CLS geometry) are fully reproducible via the scripts and frozen JSON
+logs under:
+  - CW/COMP4153_CW1/Analysis/phase1_experiments/
+  - CW/COMP4153_CW1/Analysis/phase2_experiments/
+
+--------------------------------------------------------------------------------
+4. RUNTIME REFERENCE (SINGLE NVIDIA RTX 4070 12 GB, SERIAL EXECUTION)
+--------------------------------------------------------------------------------
+  - SetFit (01–02)   : ~13–20 min per dataset
+  - FastFit (03–04)  : ~9–10 min per dataset (peak 6.46 GiB VRAM on BANKING77)
+  - LoRA / PiSSA     : ~3–5 min per dataset (~1.76 GiB VRAM)
+  - CEBC (09–10)     : ~25–35 min per dataset (~2.35 GiB VRAM; 1.35M test pairs)
+  - RNML (11–12)     : ~90–130 min per dataset (3 OOF + 27 Val + 27 Test fits)
+
+--------------------------------------------------------------------------------
+5. COMPLIANCE DECLARATION
+--------------------------------------------------------------------------------
+  - Zero-leakage protocol enforced across all notebooks and scripts; Official
+    Test splits were never used for tuning, model selection, or graph building.
+  - AI Policy: Complies with the updated Green AI policy (tools used: Google
+    Antigravity / Gemini and OpenAI Codex for refactoring, batch scripting,
+    layout auditing, and proofreading; all research design, formulations,
+    executed outputs, and analyses verified directly on local hardware).
+================================================================================

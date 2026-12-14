@@ -1,0 +1,1550 @@
+{
+  "01_SetFit_banking77.ipynb": {
+    "dataset": "BANKING77",
+    "method": "SetFit",
+    "val_s42": {
+      "accuracy_pct": 86.5,
+      "macro_f1_pct": 85.61,
+      "errors": 135
+    },
+    "test_s42": {
+      "accuracy_pct": 87.79,
+      "macro_f1_pct": 87.51,
+      "errors": 376
+    },
+    "variants_3seed": null,
+    "lowest10_f1": [
+      {
+        "intent": "virtual_card_not_working",
+        "f1_pct": 26.09
+      },
+      {
+        "intent": "topping_up_by_card",
+        "f1_pct": 57.89
+      },
+      {
+        "intent": "get_disposable_virtual_card",
+        "f1_pct": 61.36
+      },
+      {
+        "intent": "unable_to_verify_identity",
+        "f1_pct": 71.64
+      },
+      {
+        "intent": "transfer_into_account",
+        "f1_pct": 72.73
+      },
+      {
+        "intent": "balance_not_updated_after_bank_transfer",
+        "f1_pct": 72.94
+      },
+      {
+        "intent": "transfer_not_received_by_recipient",
+        "f1_pct": 74.07
+      },
+      {
+        "intent": "pending_transfer",
+        "f1_pct": 74.63
+      },
+      {
+        "intent": "getting_virtual_card",
+        "f1_pct": 75.73
+      },
+      {
+        "intent": "disposable_card_limits",
+        "f1_pct": 75.95
+      }
+    ],
+    "top8_confusions": [
+      {
+        "true_intent": "virtual_card_not_working",
+        "predicted_intent": "get_disposable_virtual_card",
+        "count": 16
+      },
+      {
+        "true_intent": "virtual_card_not_working",
+        "predicted_intent": "getting_virtual_card",
+        "count": 14
+      },
+      {
+        "true_intent": "unable_to_verify_identity",
+        "predicted_intent": "why_verify_identity",
+        "count": 13
+      },
+      {
+        "true_intent": "beneficiary_not_allowed",
+        "predicted_intent": "failed_transfer",
+        "count": 7
+      },
+      {
+        "true_intent": "transfer_into_account",
+        "predicted_intent": "topping_up_by_card",
+        "count": 7
+      },
+      {
+        "true_intent": "get_disposable_virtual_card",
+        "predicted_intent": "disposable_card_limits",
+        "count": 7
+      },
+      {
+        "true_intent": "topping_up_by_card",
+        "predicted_intent": "top_up_reverted",
+        "count": 6
+      },
+      {
+        "true_intent": "direct_debit_payment_not_recognised",
+        "predicted_intent": "card_payment_not_recognised",
+        "count": 6
+      }
+    ],
+    "representative_errors": [
+      {
+        "source_id": "banking77_test_2520",
+        "text": "Why is my disposable virtual card being denied?",
+        "true_intent": "virtual_card_not_working",
+        "predicted_intent": "get_disposable_virtual_card"
+      },
+      {
+        "source_id": "banking77_test_2527",
+        "text": "I cannot get my virtual card to work.",
+        "true_intent": "virtual_card_not_working",
+        "predicted_intent": "getting_virtual_card"
+      },
+      {
+        "source_id": "banking77_test_1200",
+        "text": "I cannot verify my identity",
+        "true_intent": "unable_to_verify_identity",
+        "predicted_intent": "why_verify_identity"
+      }
+    ]
+  },
+  "02_SetFit_clinc150.ipynb": {
+    "dataset": "CLINC150",
+    "method": "SetFit",
+    "val_s42": {
+      "accuracy_pct": 93.07,
+      "macro_f1_pct": 92.98,
+      "errors": 208
+    },
+    "test_s42": {
+      "accuracy_pct": 93.47,
+      "macro_f1_pct": 93.45,
+      "errors": 294
+    },
+    "variants_3seed": null,
+    "lowest10_f1": [
+      {
+        "intent": "change_user_name",
+        "f1_pct": 61.02
+      },
+      {
+        "intent": "change_ai_name",
+        "f1_pct": 64.52
+      },
+      {
+        "intent": "goodbye",
+        "f1_pct": 74.58
+      },
+      {
+        "intent": "transactions",
+        "f1_pct": 76.36
+      },
+      {
+        "intent": "user_name",
+        "f1_pct": 77.42
+      },
+      {
+        "intent": "shopping_list",
+        "f1_pct": 77.78
+      },
+      {
+        "intent": "calendar",
+        "f1_pct": 78.43
+      },
+      {
+        "intent": "meal_suggestion",
+        "f1_pct": 81.36
+      },
+      {
+        "intent": "restaurant_reservation",
+        "f1_pct": 81.97
+      },
+      {
+        "intent": "spending_history",
+        "f1_pct": 82.35
+      }
+    ],
+    "top8_confusions": [
+      {
+        "true_intent": "calendar",
+        "predicted_intent": "calendar_update",
+        "count": 8
+      },
+      {
+        "true_intent": "change_ai_name",
+        "predicted_intent": "change_user_name",
+        "count": 8
+      },
+      {
+        "true_intent": "transactions",
+        "predicted_intent": "spending_history",
+        "count": 7
+      },
+      {
+        "true_intent": "change_user_name",
+        "predicted_intent": "user_name",
+        "count": 6
+      },
+      {
+        "true_intent": "change_user_name",
+        "predicted_intent": "change_ai_name",
+        "count": 6
+      },
+      {
+        "true_intent": "ingredient_substitution",
+        "predicted_intent": "oil_change_how",
+        "count": 6
+      },
+      {
+        "true_intent": "shopping_list",
+        "predicted_intent": "shopping_list_update",
+        "count": 6
+      },
+      {
+        "true_intent": "change_volume",
+        "predicted_intent": "whisper_mode",
+        "count": 5
+      }
+    ],
+    "representative_errors": [
+      {
+        "source_id": "clinc_test_1681",
+        "text": "do i have any appoints set for my calendar april 3rd",
+        "true_intent": "calendar",
+        "predicted_intent": "calendar_update"
+      },
+      {
+        "source_id": "clinc_test_4177",
+        "text": "im going to call you xander",
+        "true_intent": "change_ai_name",
+        "predicted_intent": "change_user_name"
+      },
+      {
+        "source_id": "clinc_test_1022",
+        "text": "how much did i spend on my most recent transaction",
+        "true_intent": "transactions",
+        "predicted_intent": "spending_history"
+      }
+    ]
+  },
+  "03_FastFit_banking77.ipynb": {
+    "dataset": "BANKING77",
+    "method": "FastFit",
+    "val_s42": {
+      "accuracy_pct": 88.3,
+      "macro_f1_pct": 88.07,
+      "errors": 117
+    },
+    "test_s42": {
+      "accuracy_pct": 89.12,
+      "macro_f1_pct": 89.07,
+      "errors": 335
+    },
+    "variants_3seed": null,
+    "lowest10_f1": [
+      {
+        "intent": "verify_my_identity",
+        "f1_pct": 47.46
+      },
+      {
+        "intent": "why_verify_identity",
+        "f1_pct": 61.39
+      },
+      {
+        "intent": "pending_transfer",
+        "f1_pct": 73.42
+      },
+      {
+        "intent": "virtual_card_not_working",
+        "f1_pct": 74.63
+      },
+      {
+        "intent": "balance_not_updated_after_bank_transfer",
+        "f1_pct": 75.68
+      },
+      {
+        "intent": "transfer_not_received_by_recipient",
+        "f1_pct": 75.95
+      },
+      {
+        "intent": "get_disposable_virtual_card",
+        "f1_pct": 76.4
+      },
+      {
+        "intent": "transfer_timing",
+        "f1_pct": 76.92
+      },
+      {
+        "intent": "topping_up_by_card",
+        "f1_pct": 77.5
+      },
+      {
+        "intent": "beneficiary_not_allowed",
+        "f1_pct": 78.95
+      }
+    ],
+    "top8_confusions": [
+      {
+        "true_intent": "verify_my_identity",
+        "predicted_intent": "why_verify_identity",
+        "count": 26
+      },
+      {
+        "true_intent": "virtual_card_not_working",
+        "predicted_intent": "get_disposable_virtual_card",
+        "count": 13
+      },
+      {
+        "true_intent": "beneficiary_not_allowed",
+        "predicted_intent": "failed_transfer",
+        "count": 7
+      },
+      {
+        "true_intent": "card_delivery_estimate",
+        "predicted_intent": "card_arrival",
+        "count": 6
+      },
+      {
+        "true_intent": "pending_transfer",
+        "predicted_intent": "transfer_timing",
+        "count": 6
+      },
+      {
+        "true_intent": "card_arrival",
+        "predicted_intent": "card_delivery_estimate",
+        "count": 5
+      },
+      {
+        "true_intent": "transfer_not_received_by_recipient",
+        "predicted_intent": "pending_transfer",
+        "count": 5
+      },
+      {
+        "true_intent": "why_verify_identity",
+        "predicted_intent": "verify_my_identity",
+        "count": 5
+      }
+    ],
+    "representative_errors": [
+      {
+        "source_id": "banking77_test_3000",
+        "text": "What can I use to verify my identify?",
+        "true_intent": "verify_my_identity",
+        "predicted_intent": "why_verify_identity"
+      },
+      {
+        "source_id": "banking77_test_2521",
+        "text": "My disposable virtual card doesn't seem to work",
+        "true_intent": "virtual_card_not_working",
+        "predicted_intent": "get_disposable_virtual_card"
+      },
+      {
+        "source_id": "banking77_test_2160",
+        "text": "I've tried numerous times to submit a transfer of funds. Why isn't it going through?",
+        "true_intent": "beneficiary_not_allowed",
+        "predicted_intent": "failed_transfer"
+      }
+    ]
+  },
+  "04_FastFit_clinc150.ipynb": {
+    "dataset": "CLINC150",
+    "method": "FastFit",
+    "val_s42": {
+      "accuracy_pct": 94.33,
+      "macro_f1_pct": 94.29,
+      "errors": 170
+    },
+    "test_s42": {
+      "accuracy_pct": 94.09,
+      "macro_f1_pct": 94.08,
+      "errors": 266
+    },
+    "variants_3seed": null,
+    "lowest10_f1": [
+      {
+        "intent": "change_user_name",
+        "f1_pct": 54.55
+      },
+      {
+        "intent": "change_ai_name",
+        "f1_pct": 55.74
+      },
+      {
+        "intent": "what_is_your_name",
+        "f1_pct": 64.52
+      },
+      {
+        "intent": "user_name",
+        "f1_pct": 70.18
+      },
+      {
+        "intent": "pto_balance",
+        "f1_pct": 80.0
+      },
+      {
+        "intent": "transactions",
+        "f1_pct": 80.7
+      },
+      {
+        "intent": "calendar",
+        "f1_pct": 80.77
+      },
+      {
+        "intent": "redeem_rewards",
+        "f1_pct": 81.36
+      },
+      {
+        "intent": "todo_list_update",
+        "f1_pct": 81.48
+      },
+      {
+        "intent": "rewards_balance",
+        "f1_pct": 81.97
+      }
+    ],
+    "top8_confusions": [
+      {
+        "true_intent": "change_ai_name",
+        "predicted_intent": "change_user_name",
+        "count": 13
+      },
+      {
+        "true_intent": "change_user_name",
+        "predicted_intent": "change_ai_name",
+        "count": 12
+      },
+      {
+        "true_intent": "user_name",
+        "predicted_intent": "what_is_your_name",
+        "count": 10
+      },
+      {
+        "true_intent": "pto_balance",
+        "predicted_intent": "pto_used",
+        "count": 9
+      },
+      {
+        "true_intent": "todo_list_update",
+        "predicted_intent": "todo_list",
+        "count": 8
+      },
+      {
+        "true_intent": "calendar",
+        "predicted_intent": "calendar_update",
+        "count": 7
+      },
+      {
+        "true_intent": "what_is_your_name",
+        "predicted_intent": "user_name",
+        "count": 7
+      },
+      {
+        "true_intent": "change_language",
+        "predicted_intent": "translate",
+        "count": 6
+      }
+    ],
+    "representative_errors": [
+      {
+        "source_id": "clinc_test_4174",
+        "text": "lets start calling you allan",
+        "true_intent": "change_ai_name",
+        "predicted_intent": "change_user_name"
+      },
+      {
+        "source_id": "clinc_test_543",
+        "text": "call me bob from now on",
+        "true_intent": "change_user_name",
+        "predicted_intent": "change_ai_name"
+      },
+      {
+        "source_id": "clinc_test_934",
+        "text": "what do you think my name is",
+        "true_intent": "user_name",
+        "predicted_intent": "what_is_your_name"
+      }
+    ]
+  },
+  "05_LoRA_banking77.ipynb": {
+    "dataset": "BANKING77",
+    "method": "LoRA",
+    "val_s42": {
+      "accuracy_pct": 88.5,
+      "macro_f1_pct": 88.23,
+      "errors": 115
+    },
+    "test_s42": {
+      "accuracy_pct": 90.13,
+      "macro_f1_pct": 90.12,
+      "errors": 304
+    },
+    "variants_3seed": null,
+    "lowest10_f1": [
+      {
+        "intent": "topping_up_by_card",
+        "f1_pct": 70.27
+      },
+      {
+        "intent": "balance_not_updated_after_bank_transfer",
+        "f1_pct": 71.26
+      },
+      {
+        "intent": "pending_transfer",
+        "f1_pct": 75.68
+      },
+      {
+        "intent": "transfer_timing",
+        "f1_pct": 78.16
+      },
+      {
+        "intent": "declined_card_payment",
+        "f1_pct": 80.0
+      },
+      {
+        "intent": "transfer_into_account",
+        "f1_pct": 81.48
+      },
+      {
+        "intent": "declined_transfer",
+        "f1_pct": 82.35
+      },
+      {
+        "intent": "get_disposable_virtual_card",
+        "f1_pct": 82.5
+      },
+      {
+        "intent": "supported_cards_and_currencies",
+        "f1_pct": 83.12
+      },
+      {
+        "intent": "card_acceptance",
+        "f1_pct": 83.54
+      }
+    ],
+    "top8_confusions": [
+      {
+        "true_intent": "card_arrival",
+        "predicted_intent": "card_delivery_estimate",
+        "count": 6
+      },
+      {
+        "true_intent": "declined_transfer",
+        "predicted_intent": "declined_card_payment",
+        "count": 6
+      },
+      {
+        "true_intent": "pending_transfer",
+        "predicted_intent": "transfer_timing",
+        "count": 6
+      },
+      {
+        "true_intent": "card_delivery_estimate",
+        "predicted_intent": "card_arrival",
+        "count": 5
+      },
+      {
+        "true_intent": "beneficiary_not_allowed",
+        "predicted_intent": "failed_transfer",
+        "count": 5
+      },
+      {
+        "true_intent": "get_disposable_virtual_card",
+        "predicted_intent": "getting_virtual_card",
+        "count": 5
+      },
+      {
+        "true_intent": "card_payment_not_recognised",
+        "predicted_intent": "compromised_card",
+        "count": 4
+      },
+      {
+        "true_intent": "pending_transfer",
+        "predicted_intent": "balance_not_updated_after_bank_transfer",
+        "count": 4
+      }
+    ],
+    "representative_errors": [
+      {
+        "source_id": "banking77_test_3",
+        "text": "Is there a way to know when my card will arrive?",
+        "true_intent": "card_arrival",
+        "predicted_intent": "card_delivery_estimate"
+      },
+      {
+        "source_id": "banking77_test_1721",
+        "text": "Good morning. I tried to make a purchase with my credit card last night and again this morning. Both times it was declined. Can you investigate?",
+        "true_intent": "declined_transfer",
+        "predicted_intent": "declined_card_payment"
+      },
+      {
+        "source_id": "banking77_test_1841",
+        "text": "How long for money transfer to show?",
+        "true_intent": "pending_transfer",
+        "predicted_intent": "transfer_timing"
+      }
+    ]
+  },
+  "06_LoRA_clinc150.ipynb": {
+    "dataset": "CLINC150",
+    "method": "LoRA",
+    "val_s42": {
+      "accuracy_pct": 95.87,
+      "macro_f1_pct": 95.84,
+      "errors": 124
+    },
+    "test_s42": {
+      "accuracy_pct": 95.16,
+      "macro_f1_pct": 95.11,
+      "errors": 218
+    },
+    "variants_3seed": null,
+    "lowest10_f1": [
+      {
+        "intent": "apr",
+        "f1_pct": 74.51
+      },
+      {
+        "intent": "calendar",
+        "f1_pct": 76.0
+      },
+      {
+        "intent": "calendar_update",
+        "f1_pct": 80.6
+      },
+      {
+        "intent": "transactions",
+        "f1_pct": 84.21
+      },
+      {
+        "intent": "cancel",
+        "f1_pct": 85.29
+      },
+      {
+        "intent": "meal_suggestion",
+        "f1_pct": 86.21
+      },
+      {
+        "intent": "redeem_rewards",
+        "f1_pct": 86.79
+      },
+      {
+        "intent": "who_do_you_work_for",
+        "f1_pct": 86.79
+      },
+      {
+        "intent": "rewards_balance",
+        "f1_pct": 86.96
+      },
+      {
+        "intent": "change_volume",
+        "f1_pct": 87.27
+      }
+    ],
+    "top8_confusions": [
+      {
+        "true_intent": "calendar",
+        "predicted_intent": "calendar_update",
+        "count": 10
+      },
+      {
+        "true_intent": "redeem_rewards",
+        "predicted_intent": "rewards_balance",
+        "count": 7
+      },
+      {
+        "true_intent": "apr",
+        "predicted_intent": "interest_rate",
+        "count": 5
+      },
+      {
+        "true_intent": "change_volume",
+        "predicted_intent": "whisper_mode",
+        "count": 4
+      },
+      {
+        "true_intent": "change_user_name",
+        "predicted_intent": "change_ai_name",
+        "count": 3
+      },
+      {
+        "true_intent": "transactions",
+        "predicted_intent": "spending_history",
+        "count": 3
+      },
+      {
+        "true_intent": "schedule_maintenance",
+        "predicted_intent": "oil_change_when",
+        "count": 3
+      },
+      {
+        "true_intent": "todo_list",
+        "predicted_intent": "todo_list_update",
+        "count": 3
+      }
+    ],
+    "representative_errors": [
+      {
+        "source_id": "clinc_test_1682",
+        "text": "did i set march 10th as my doctor's appointment",
+        "true_intent": "calendar",
+        "predicted_intent": "calendar_update"
+      },
+      {
+        "source_id": "clinc_test_3901",
+        "text": "what are my mastercard points good for",
+        "true_intent": "redeem_rewards",
+        "predicted_intent": "rewards_balance"
+      },
+      {
+        "source_id": "clinc_test_1627",
+        "text": "what is my apr rate",
+        "true_intent": "apr",
+        "predicted_intent": "interest_rate"
+      }
+    ]
+  },
+  "07_PiSSA_banking77.ipynb": {
+    "dataset": "BANKING77",
+    "method": "PiSSA",
+    "val_s42": {
+      "accuracy_pct": 87.9,
+      "macro_f1_pct": 87.29,
+      "errors": 121
+    },
+    "test_s42": {
+      "accuracy_pct": 89.64,
+      "macro_f1_pct": 89.65,
+      "errors": 319
+    },
+    "variants_3seed": null,
+    "lowest10_f1": [
+      {
+        "intent": "balance_not_updated_after_bank_transfer",
+        "f1_pct": 72.09
+      },
+      {
+        "intent": "transfer_timing",
+        "f1_pct": 73.56
+      },
+      {
+        "intent": "topping_up_by_card",
+        "f1_pct": 73.68
+      },
+      {
+        "intent": "pending_transfer",
+        "f1_pct": 75.68
+      },
+      {
+        "intent": "supported_cards_and_currencies",
+        "f1_pct": 76.92
+      },
+      {
+        "intent": "card_arrival",
+        "f1_pct": 79.07
+      },
+      {
+        "intent": "declined_card_payment",
+        "f1_pct": 79.12
+      },
+      {
+        "intent": "direct_debit_payment_not_recognised",
+        "f1_pct": 81.01
+      },
+      {
+        "intent": "failed_transfer",
+        "f1_pct": 81.4
+      },
+      {
+        "intent": "beneficiary_not_allowed",
+        "f1_pct": 82.05
+      }
+    ],
+    "top8_confusions": [
+      {
+        "true_intent": "card_delivery_estimate",
+        "predicted_intent": "card_arrival",
+        "count": 7
+      },
+      {
+        "true_intent": "pending_transfer",
+        "predicted_intent": "transfer_timing",
+        "count": 7
+      },
+      {
+        "true_intent": "card_arrival",
+        "predicted_intent": "card_delivery_estimate",
+        "count": 6
+      },
+      {
+        "true_intent": "declined_transfer",
+        "predicted_intent": "declined_card_payment",
+        "count": 6
+      },
+      {
+        "true_intent": "card_swallowed",
+        "predicted_intent": "lost_or_stolen_card",
+        "count": 6
+      },
+      {
+        "true_intent": "beneficiary_not_allowed",
+        "predicted_intent": "failed_transfer",
+        "count": 6
+      },
+      {
+        "true_intent": "fiat_currency_support",
+        "predicted_intent": "exchange_via_app",
+        "count": 5
+      },
+      {
+        "true_intent": "transfer_timing",
+        "predicted_intent": "balance_not_updated_after_bank_transfer",
+        "count": 5
+      }
+    ],
+    "representative_errors": [
+      {
+        "source_id": "banking77_test_280",
+        "text": "I need my card now!",
+        "true_intent": "card_delivery_estimate",
+        "predicted_intent": "card_arrival"
+      },
+      {
+        "source_id": "banking77_test_1841",
+        "text": "How long for money transfer to show?",
+        "true_intent": "pending_transfer",
+        "predicted_intent": "transfer_timing"
+      },
+      {
+        "source_id": "banking77_test_3",
+        "text": "Is there a way to know when my card will arrive?",
+        "true_intent": "card_arrival",
+        "predicted_intent": "card_delivery_estimate"
+      }
+    ]
+  },
+  "08_PiSSA_clinc150.ipynb": {
+    "dataset": "CLINC150",
+    "method": "PiSSA",
+    "val_s42": {
+      "accuracy_pct": 95.6,
+      "macro_f1_pct": 95.57,
+      "errors": 132
+    },
+    "test_s42": {
+      "accuracy_pct": 94.71,
+      "macro_f1_pct": 94.66,
+      "errors": 238
+    },
+    "variants_3seed": null,
+    "lowest10_f1": [
+      {
+        "intent": "change_ai_name",
+        "f1_pct": 65.52
+      },
+      {
+        "intent": "change_user_name",
+        "f1_pct": 73.02
+      },
+      {
+        "intent": "calendar",
+        "f1_pct": 73.47
+      },
+      {
+        "intent": "apr",
+        "f1_pct": 80.0
+      },
+      {
+        "intent": "calendar_update",
+        "f1_pct": 80.6
+      },
+      {
+        "intent": "who_do_you_work_for",
+        "f1_pct": 82.35
+      },
+      {
+        "intent": "transactions",
+        "f1_pct": 83.64
+      },
+      {
+        "intent": "restaurant_reviews",
+        "f1_pct": 85.71
+      },
+      {
+        "intent": "meal_suggestion",
+        "f1_pct": 86.21
+      },
+      {
+        "intent": "change_volume",
+        "f1_pct": 87.72
+      }
+    ],
+    "top8_confusions": [
+      {
+        "true_intent": "calendar",
+        "predicted_intent": "calendar_update",
+        "count": 10
+      },
+      {
+        "true_intent": "change_ai_name",
+        "predicted_intent": "change_user_name",
+        "count": 10
+      },
+      {
+        "true_intent": "change_user_name",
+        "predicted_intent": "change_ai_name",
+        "count": 6
+      },
+      {
+        "true_intent": "apr",
+        "predicted_intent": "interest_rate",
+        "count": 6
+      },
+      {
+        "true_intent": "redeem_rewards",
+        "predicted_intent": "rewards_balance",
+        "count": 6
+      },
+      {
+        "true_intent": "who_do_you_work_for",
+        "predicted_intent": "are_you_a_bot",
+        "count": 5
+      },
+      {
+        "true_intent": "change_volume",
+        "predicted_intent": "whisper_mode",
+        "count": 4
+      },
+      {
+        "true_intent": "transactions",
+        "predicted_intent": "spending_history",
+        "count": 3
+      }
+    ],
+    "representative_errors": [
+      {
+        "source_id": "clinc_test_1682",
+        "text": "did i set march 10th as my doctor's appointment",
+        "true_intent": "calendar",
+        "predicted_intent": "calendar_update"
+      },
+      {
+        "source_id": "clinc_test_4174",
+        "text": "lets start calling you allan",
+        "true_intent": "change_ai_name",
+        "predicted_intent": "change_user_name"
+      },
+      {
+        "source_id": "clinc_test_552",
+        "text": "could you call me a different name, please",
+        "true_intent": "change_user_name",
+        "predicted_intent": "change_ai_name"
+      }
+    ]
+  },
+  "09_CEBC_banking77.ipynb": {
+    "dataset": "BANKING77",
+    "method": "CEBC",
+    "val_s42": {
+      "accuracy_pct": 83.7,
+      "macro_f1_pct": 83.81,
+      "errors": 163
+    },
+    "test_s42": {
+      "accuracy_pct": 85.65,
+      "macro_f1_pct": 85.32,
+      "errors": 442
+    },
+    "variants_3seed": null,
+    "lowest10_f1": [
+      {
+        "intent": "verify_my_identity",
+        "f1_pct": 11.54
+      },
+      {
+        "intent": "declined_card_payment",
+        "f1_pct": 50.0
+      },
+      {
+        "intent": "why_verify_identity",
+        "f1_pct": 55.28
+      },
+      {
+        "intent": "failed_transfer",
+        "f1_pct": 58.46
+      },
+      {
+        "intent": "reverted_card_payment?",
+        "f1_pct": 61.22
+      },
+      {
+        "intent": "transfer_fee_charged",
+        "f1_pct": 61.29
+      },
+      {
+        "intent": "transfer_not_received_by_recipient",
+        "f1_pct": 68.35
+      },
+      {
+        "intent": "pending_transfer",
+        "f1_pct": 68.57
+      },
+      {
+        "intent": "unable_to_verify_identity",
+        "f1_pct": 69.84
+      },
+      {
+        "intent": "beneficiary_not_allowed",
+        "f1_pct": 70.0
+      }
+    ],
+    "top8_confusions": [
+      {
+        "true_intent": "verify_my_identity",
+        "predicted_intent": "why_verify_identity",
+        "count": 37
+      },
+      {
+        "true_intent": "failed_transfer",
+        "predicted_intent": "beneficiary_not_allowed",
+        "count": 19
+      },
+      {
+        "true_intent": "declined_card_payment",
+        "predicted_intent": "reverted_card_payment?",
+        "count": 14
+      },
+      {
+        "true_intent": "top_up_failed",
+        "predicted_intent": "top_up_reverted",
+        "count": 12
+      },
+      {
+        "true_intent": "unable_to_verify_identity",
+        "predicted_intent": "why_verify_identity",
+        "count": 10
+      },
+      {
+        "true_intent": "transfer_fee_charged",
+        "predicted_intent": "card_payment_fee_charged",
+        "count": 9
+      },
+      {
+        "true_intent": "card_delivery_estimate",
+        "predicted_intent": "card_arrival",
+        "count": 8
+      },
+      {
+        "true_intent": "declined_card_payment",
+        "predicted_intent": "card_not_working",
+        "count": 8
+      }
+    ],
+    "representative_errors": [
+      {
+        "source_id": "banking77_test_3000",
+        "text": "What can I use to verify my identify?",
+        "true_intent": "verify_my_identity",
+        "predicted_intent": "why_verify_identity"
+      },
+      {
+        "source_id": "banking77_test_2280",
+        "text": "dont understand why transfer failed",
+        "true_intent": "failed_transfer",
+        "predicted_intent": "beneficiary_not_allowed"
+      },
+      {
+        "source_id": "banking77_test_1804",
+        "text": "My payment has been declined, I thought this issue was fixed!",
+        "true_intent": "declined_card_payment",
+        "predicted_intent": "reverted_card_payment?"
+      }
+    ]
+  },
+  "10_CEBC_clinc150.ipynb": {
+    "dataset": "CLINC150",
+    "method": "CEBC",
+    "val_s42": {
+      "accuracy_pct": 92.53,
+      "macro_f1_pct": 92.51,
+      "errors": 224
+    },
+    "test_s42": {
+      "accuracy_pct": 90.87,
+      "macro_f1_pct": 90.71,
+      "errors": 411
+    },
+    "variants_3seed": null,
+    "lowest10_f1": [
+      {
+        "intent": "restaurant_suggestion",
+        "f1_pct": 41.86
+      },
+      {
+        "intent": "freeze_account",
+        "f1_pct": 58.18
+      },
+      {
+        "intent": "translate",
+        "f1_pct": 61.29
+      },
+      {
+        "intent": "account_blocked",
+        "f1_pct": 64.62
+      },
+      {
+        "intent": "ingredients_list",
+        "f1_pct": 65.22
+      },
+      {
+        "intent": "change_volume",
+        "f1_pct": 66.67
+      },
+      {
+        "intent": "change_user_name",
+        "f1_pct": 67.74
+      },
+      {
+        "intent": "change_language",
+        "f1_pct": 69.84
+      },
+      {
+        "intent": "meal_suggestion",
+        "f1_pct": 71.64
+      },
+      {
+        "intent": "payday",
+        "f1_pct": 71.88
+      }
+    ],
+    "top8_confusions": [
+      {
+        "true_intent": "freeze_account",
+        "predicted_intent": "account_blocked",
+        "count": 14
+      },
+      {
+        "true_intent": "restaurant_suggestion",
+        "predicted_intent": "travel_suggestion",
+        "count": 14
+      },
+      {
+        "true_intent": "translate",
+        "predicted_intent": "change_language",
+        "count": 11
+      },
+      {
+        "true_intent": "change_volume",
+        "predicted_intent": "whisper_mode",
+        "count": 10
+      },
+      {
+        "true_intent": "ingredients_list",
+        "predicted_intent": "recipe",
+        "count": 10
+      },
+      {
+        "true_intent": "change_language",
+        "predicted_intent": "translate",
+        "count": 8
+      },
+      {
+        "true_intent": "change_user_name",
+        "predicted_intent": "change_ai_name",
+        "count": 8
+      },
+      {
+        "true_intent": "account_blocked",
+        "predicted_intent": "freeze_account",
+        "count": 8
+      }
+    ],
+    "representative_errors": [
+      {
+        "source_id": "clinc_test_810",
+        "text": "can you freeze my bank account",
+        "true_intent": "freeze_account",
+        "predicted_intent": "account_blocked"
+      },
+      {
+        "source_id": "clinc_test_1054",
+        "text": "can you search recommended casual restaurants for tonight in philadelphia",
+        "true_intent": "restaurant_suggestion",
+        "predicted_intent": "travel_suggestion"
+      },
+      {
+        "source_id": "clinc_test_0",
+        "text": "how would you say fly in italian",
+        "true_intent": "translate",
+        "predicted_intent": "change_language"
+      }
+    ]
+  },
+  "11_RNML_banking77.ipynb": {
+    "dataset": "BANKING77",
+    "method": "RNML v2",
+    "val_s42": null,
+    "test_s42": {
+      "accuracy_pct": 90.39,
+      "macro_f1_pct": 90.38,
+      "errors": 296
+    },
+    "variants_3seed": {
+      "component_ablation": {
+        "test_acc_mean": 90.1623,
+        "test_acc_sd": 0.2658,
+        "test_f1_mean": 90.1568,
+        "test_f1_sd": 0.2567,
+        "test_errors_3seed": 909
+      },
+      "component_ablation_matched": {
+        "test_acc_mean": 90.0866,
+        "test_acc_sd": 0.1788,
+        "test_f1_mean": 90.0713,
+        "test_f1_sd": 0.1861,
+        "test_errors_3seed": 916
+      },
+      "random_control": {
+        "test_acc_mean": 89.9892,
+        "test_acc_sd": 0.0676,
+        "test_f1_mean": 89.9731,
+        "test_f1_sd": 0.064,
+        "test_errors_3seed": 925
+      },
+      "rnml_v1": {
+        "test_acc_mean": 90.1515,
+        "test_acc_sd": 0.1352,
+        "test_f1_mean": 90.1331,
+        "test_f1_sd": 0.1361,
+        "test_errors_3seed": 910
+      },
+      "rnml_v2": {
+        "test_acc_mean": 90.1732,
+        "test_acc_sd": 0.248,
+        "test_f1_mean": 90.1603,
+        "test_f1_sd": 0.2449,
+        "test_errors_3seed": 908
+      },
+      "standard_lora": {
+        "test_acc_mean": 89.9242,
+        "test_acc_sd": 0.2112,
+        "test_f1_mean": 89.9103,
+        "test_f1_sd": 0.216,
+        "test_errors_3seed": 931
+      },
+      "standard_margin_control": {
+        "test_acc_mean": 90.2489,
+        "test_acc_sd": 0.1788,
+        "test_f1_mean": 90.2392,
+        "test_f1_sd": 0.1765,
+        "test_errors_3seed": 901
+      },
+      "task_margin_only": {
+        "test_acc_mean": 90.2056,
+        "test_acc_sd": 0.2624,
+        "test_f1_mean": 90.2,
+        "test_f1_sd": 0.2635,
+        "test_errors_3seed": 905
+      },
+      "tfidf_prototype": {
+        "test_acc_mean": 90.0433,
+        "test_acc_sd": 0.0992,
+        "test_f1_mean": 90.025,
+        "test_f1_sd": 0.1034,
+        "test_errors_3seed": 920
+      }
+    },
+    "lowest10_f1": [
+      {
+        "intent": "topping_up_by_card",
+        "f1_pct": 66.67
+      },
+      {
+        "intent": "balance_not_updated_after_bank_transfer",
+        "f1_pct": 72.94
+      },
+      {
+        "intent": "transfer_timing",
+        "f1_pct": 77.27
+      },
+      {
+        "intent": "pending_transfer",
+        "f1_pct": 77.33
+      },
+      {
+        "intent": "declined_card_payment",
+        "f1_pct": 79.12
+      },
+      {
+        "intent": "supported_cards_and_currencies",
+        "f1_pct": 80.0
+      },
+      {
+        "intent": "declined_transfer",
+        "f1_pct": 82.35
+      },
+      {
+        "intent": "failed_transfer",
+        "f1_pct": 82.35
+      },
+      {
+        "intent": "beneficiary_not_allowed",
+        "f1_pct": 82.5
+      },
+      {
+        "intent": "card_arrival",
+        "f1_pct": 82.5
+      }
+    ],
+    "top8_confusions": [
+      {
+        "true_intent": "card_arrival",
+        "predicted_intent": "card_delivery_estimate",
+        "count": 6
+      },
+      {
+        "true_intent": "declined_transfer",
+        "predicted_intent": "declined_card_payment",
+        "count": 6
+      },
+      {
+        "true_intent": "pending_transfer",
+        "predicted_intent": "transfer_timing",
+        "count": 6
+      },
+      {
+        "true_intent": "beneficiary_not_allowed",
+        "predicted_intent": "failed_transfer",
+        "count": 5
+      },
+      {
+        "true_intent": "get_disposable_virtual_card",
+        "predicted_intent": "getting_virtual_card",
+        "count": 5
+      },
+      {
+        "true_intent": "card_delivery_estimate",
+        "predicted_intent": "card_arrival",
+        "count": 4
+      },
+      {
+        "true_intent": "card_payment_not_recognised",
+        "predicted_intent": "compromised_card",
+        "count": 4
+      },
+      {
+        "true_intent": "transfer_timing",
+        "predicted_intent": "balance_not_updated_after_bank_transfer",
+        "count": 4
+      }
+    ],
+    "representative_errors": [
+      {
+        "source_id": "banking77_test_3",
+        "text": "Is there a way to know when my card will arrive?",
+        "true_intent": "card_arrival",
+        "predicted_intent": "card_delivery_estimate"
+      },
+      {
+        "source_id": "banking77_test_1721",
+        "text": "Good morning. I tried to make a purchase with my credit card last night and again this morning. Both times it was declined. Can you investigate?",
+        "true_intent": "declined_transfer",
+        "predicted_intent": "declined_card_payment"
+      },
+      {
+        "source_id": "banking77_test_1841",
+        "text": "How long for money transfer to show?",
+        "true_intent": "pending_transfer",
+        "predicted_intent": "transfer_timing"
+      }
+    ]
+  },
+  "12_RNML_clinc150.ipynb": {
+    "dataset": "CLINC150",
+    "method": "RNML v2",
+    "val_s42": null,
+    "test_s42": {
+      "accuracy_pct": 95.27,
+      "macro_f1_pct": 95.22,
+      "errors": 213
+    },
+    "variants_3seed": {
+      "component_ablation": {
+        "test_acc_mean": 95.0963,
+        "test_acc_sd": 0.189,
+        "test_f1_mean": 95.0579,
+        "test_f1_sd": 0.1882,
+        "test_errors_3seed": 662
+      },
+      "component_ablation_matched": {
+        "test_acc_mean": 95.0963,
+        "test_acc_sd": 0.1726,
+        "test_f1_mean": 95.0576,
+        "test_f1_sd": 0.1711,
+        "test_errors_3seed": 662
+      },
+      "random_control": {
+        "test_acc_mean": 95.0963,
+        "test_acc_sd": 0.1726,
+        "test_f1_mean": 95.0536,
+        "test_f1_sd": 0.1729,
+        "test_errors_3seed": 662
+      },
+      "rnml_v1": {
+        "test_acc_mean": 95.0815,
+        "test_acc_sd": 0.2281,
+        "test_f1_mean": 95.0396,
+        "test_f1_sd": 0.228,
+        "test_errors_3seed": 664
+      },
+      "rnml_v2": {
+        "test_acc_mean": 95.037,
+        "test_acc_sd": 0.2334,
+        "test_f1_mean": 94.9953,
+        "test_f1_sd": 0.2309,
+        "test_errors_3seed": 670
+      },
+      "standard_lora": {
+        "test_acc_mean": 95.0148,
+        "test_acc_sd": 0.1224,
+        "test_f1_mean": 94.973,
+        "test_f1_sd": 0.12,
+        "test_errors_3seed": 673
+      },
+      "standard_margin_control": {
+        "test_acc_mean": 95.1111,
+        "test_acc_sd": 0.1937,
+        "test_f1_mean": 95.0739,
+        "test_f1_sd": 0.1907,
+        "test_errors_3seed": 660
+      },
+      "task_margin_only": {
+        "test_acc_mean": 95.037,
+        "test_acc_sd": 0.2237,
+        "test_f1_mean": 94.9955,
+        "test_f1_sd": 0.222,
+        "test_errors_3seed": 670
+      },
+      "tfidf_prototype": {
+        "test_acc_mean": 95.0889,
+        "test_acc_sd": 0.2189,
+        "test_f1_mean": 95.0472,
+        "test_f1_sd": 0.2182,
+        "test_errors_3seed": 663
+      }
+    },
+    "lowest10_f1": [
+      {
+        "intent": "apr",
+        "f1_pct": 73.08
+      },
+      {
+        "intent": "calendar",
+        "f1_pct": 76.0
+      },
+      {
+        "intent": "calendar_update",
+        "f1_pct": 80.6
+      },
+      {
+        "intent": "transactions",
+        "f1_pct": 84.21
+      },
+      {
+        "intent": "change_volume",
+        "f1_pct": 85.19
+      },
+      {
+        "intent": "cancel",
+        "f1_pct": 85.29
+      },
+      {
+        "intent": "who_do_you_work_for",
+        "f1_pct": 86.79
+      },
+      {
+        "intent": "meal_suggestion",
+        "f1_pct": 87.72
+      },
+      {
+        "intent": "report_fraud",
+        "f1_pct": 87.72
+      },
+      {
+        "intent": "pay_bill",
+        "f1_pct": 88.14
+      }
+    ],
+    "top8_confusions": [
+      {
+        "true_intent": "calendar",
+        "predicted_intent": "calendar_update",
+        "count": 10
+      },
+      {
+        "true_intent": "redeem_rewards",
+        "predicted_intent": "rewards_balance",
+        "count": 6
+      },
+      {
+        "true_intent": "apr",
+        "predicted_intent": "interest_rate",
+        "count": 5
+      },
+      {
+        "true_intent": "change_volume",
+        "predicted_intent": "whisper_mode",
+        "count": 5
+      },
+      {
+        "true_intent": "shopping_list",
+        "predicted_intent": "shopping_list_update",
+        "count": 4
+      },
+      {
+        "true_intent": "transactions",
+        "predicted_intent": "spending_history",
+        "count": 3
+      },
+      {
+        "true_intent": "schedule_maintenance",
+        "predicted_intent": "oil_change_when",
+        "count": 3
+      },
+      {
+        "true_intent": "todo_list",
+        "predicted_intent": "todo_list_update",
+        "count": 3
+      }
+    ],
+    "representative_errors": [
+      {
+        "source_id": "clinc_test_1682",
+        "text": "did i set march 10th as my doctor's appointment",
+        "true_intent": "calendar",
+        "predicted_intent": "calendar_update"
+      },
+      {
+        "source_id": "clinc_test_3901",
+        "text": "what are my mastercard points good for",
+        "true_intent": "redeem_rewards",
+        "predicted_intent": "rewards_balance"
+      },
+      {
+        "source_id": "clinc_test_1627",
+        "text": "what is my apr rate",
+        "true_intent": "apr",
+        "predicted_intent": "interest_rate"
+      }
+    ]
+  }
+}
