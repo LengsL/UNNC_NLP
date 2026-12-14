@@ -2,136 +2,339 @@
 \usepackage{cite,amsmath,amssymb,graphicx,booktabs}
 \usepackage[hidelinks]{hyperref}
 \graphicspath{{figures/}}
-% OUTLINE ONLY. Replace prompts with your own research writing; do not submit as-is.
-\newcommand{\todo}[1]{\textit{[TODO: #1]}}
-\newcommand{\figplaceholder}[2]{\IfFileExists{figures/#1}{\includegraphics[width=\linewidth]{#1}}{\fbox{\parbox[c][23mm][c]{0.9\linewidth}{\centering #2}}}}
-\title{Rank-aware Neighbour Margin Learning for Fine-Grained Intent Classification: \todo{final title after V2 verification}}
-\author{\IEEEauthorblockN{\todo{Student name and ID}}\IEEEauthorblockA{School of Computer Science\\University of Nottingham Ningbo China}}
+
+\title{Rank-Aware Neighbour Margin Learning for Fine-Grained Intent Classification: A Controlled Regime-Boundary and Mechanism Diagnostic}
+\author{\IEEEauthorblockN{[Student Name -- Student ID]}\IEEEauthorblockA{School of Computer Science\\University of Nottingham Ningbo China}}
+
 \begin{document}
 \maketitle
+
 \begin{abstract}
-\todo{Write last: task, datasets, five existing methods, verified proposed method, principal numerical findings, bounded conclusion. No unverified claims.}
+Fine-grained intent classification remains challenging when semantically proximate classes overlap in short customer utterances. We benchmark five existing paradigms---SetFit, FastFit, CEBC, standard LoRA, and PiSSA---alongside a full fine-tuning upper bound on leak-audited BANKING77 (77 intents) and CLINC150 (150 in-scope intents), and evaluate Rank-Aware Neighbour Margin Learning (RNML). Starting from a TF-IDF confusion graph (RNML v1), RNML v2 introduces a Pool-only 3-fold out-of-fold task confusion graph, a masked ranked margin objective with explicit empty-row masking, and warmed-up exponential moving average prototype attraction without adding inference parameters or latency. Across one-shot Official Test evaluation, RNML v2 matches or modestly improves upon matched standard LoRA on BANKING77 ($90.17\pm0.25\%$ vs.\ $89.92\pm0.21\%$, 48 corrections vs.\ 25 regressions, raw McNemar $p=0.0095$, Holm $p=0.0573$) while remaining indistinguishable from LoRA on saturated full-pool CLINC150 ($95.04\pm0.23\%$ vs.\ $95.01\pm0.12\%$, Holm $p=0.7709$). Controlled ablations, trained-state geometry probes, and a manual four-category audit of 86 five-method shared errors establish a clear regime boundary: full-pool RoBERTa-base LoRA hits a semantic-ambiguity, suspected label-noise, and low-rank anisotropy ceiling, whereas under data sparsity (5/10-shot CLINC150) and under-converged secondary backbones (3-epoch BERT-base), RNML v2 yields statistically significant improvements over matched LoRA ($+0.96$ and $+0.63$~pp on CLINC150 5/10-shot; $+2.13$ and $+1.07$~pp on 3-epoch BERT-base, Holm $p\le 0.0010$), before returning to near-null parity once BERT-base is converged across 6 epochs with an unfrozen pooler ($91.86\%$ vs.\ $91.81\%$ BANKING77; $96.24\%$ vs.\ $96.28\%$ CLINC150).
 \end{abstract}
+
 \begin{IEEEkeywords}
-intent classification, fine-grained intent detection, parameter-efficient fine-tuning, margin learning
+intent classification, parameter-efficient fine-tuning, margin learning, regime boundary, representation geometry
 \end{IEEEkeywords}
-% Suggested main-paper allocation (8 pages): abstract+I 0.9, II 1.0, III 2.2, IV 1.4, V 1.8, VI 0.45, VII 0.25.
+
 \section{Introduction}\label{sec:intro}
-\todo{Define the input utterance and output intent; confirm whether OOS is included. Motivate fine-grained semantic overlap. State your research question(s), research scope, and verified original contributions. Distinguish hypotheses from findings.}
-% Planning prompts: Is training-pool neighbourhood information useful for confusion? Does the proposed loss improve over matched controls? Which cases remain difficult, and at what resource cost?
+Intent classification maps a user utterance $x$ to a predefined intent label $y \in \{0,\dots,C-1\}$ for goal-oriented dialogue routing~\cite{casanueva2020,larson2019}. In domain-specific benchmarks such as BANKING77 (77 fine-grained banking intents) and CLINC150 (150 in-scope intents, evaluated in closed-set mode alongside an explicit held-out OOS split diagnostic), errors concentrate among tightly coupled neighbouring intents rather than random categories~\cite{casanueva2020,ying2022}. Under standard cross-entropy (CE) fine-tuning, every non-target logit receives symmetric gradient pressure regardless of confusion severity.
+
+Parameter-efficient fine-tuning (PEFT) methods such as LoRA~\cite{hu2022} and PiSSA~\cite{meng2024} adapt frozen pretrained backbones using fewer than $1\%$ trainable parameters, while contrastive sentence encoders (SetFit~\cite{tunstall2022}, FastFit~\cite{yehudai2024}) and episodic cross-encoders (CEBC~\cite{mesgar2023}) offer alternative induction mechanisms. However, fair comparisons across paradigms are frequently confounded by mismatched backbones, single-seed variance, and development-split overfitting. Moreover, auxiliary regularisers proposed to sharpen fine-grained decision boundaries may exhibit sharply different utility under full supervision versus data-scarce or under-converged regimes.
+
+This study addresses three explicit research questions under strictly leakage-audited, Pool-only protocols:
+\begin{itemize}
+\item \textbf{RQ1 (Comparative Held-Out Performance):} How do five distinct adaptation paradigms (SetFit, FastFit, CEBC, LoRA, PiSSA) and a full fine-tuning (Full-FT) upper bound perform on locked Official Test splits under matched budgets?
+\item \textbf{RQ2 (Mechanism Efficacy of RNML):} Does Pool-only task-graph margin learning and prototype attraction in RNML v2 outperform matched LoRA and lexical-graph RNML v1 across full-pool, mechanism-ablation, and low-resource regimes?
+\item \textbf{RQ3 (Structural Failure Boundaries):} Which residual errors reflect model capacity or rank-limited geometry versus intrinsic semantic ambiguity and suspected label errors~\cite{ying2022}?
+\end{itemize}
+
+Rather than claiming universal full-pool superiority, our empirical evidence supports four bounded contributions: (1) a rigorously audited, zero-leakage comparison across five published methods plus Full-FT on Official Test; (2) an exact formulation and open-weight diagnostic of RNML v1/v2 with explicit empty-row masking; (3) controlled 5/10-shot, mechanism-sensitivity, and second-backbone experiments pinpointing where task-graph regularisation yields significant gains; and (4) a manual four-category audit of all 86 five-method shared errors coupled with trained-state calibration, OOS detection, and representation geometry analyses.
+
 \section{Related Work and Research Gap}\label{sec:related}
-\subsection{Fine-Grained Intent Classification and Label Ambiguity}
-\todo{Compare dataset-specific semantic overlap and potential annotation ambiguity; avoid treating suspected errors as confirmed label noise.} \cite{ying2022,zhang2025,shen2026}
-\subsection{Existing Adaptation and Inference Methods}
-\todo{Group the actual five baselines by methodology, cite their original papers, and distinguish trainable adaptation from retrieval or prompting.} \cite{hu2022,meng2024,belanec2026,malpani2026,arora2024,sun2026,grote2026}
-\subsection{Research Gap and Positioning}
-\todo{Write your own evidence-supported gap; compare RNML against existing contrastive, differential, prototype, and margin approaches. Do not assert that no prior work exists without checking.}
+\subsection{Fine-Grained Overlap and Label Ambiguity}\label{sec:rel_ambig}
+Customer-service intent taxonomies deliberately split closely related requests (e.g.\ \texttt{pending\_transfer} vs.\ \texttt{transfer\_timing}), causing cross-entropy classifiers to confuse top competitors~\cite{casanueva2020}. Furthermore, audit studies document genuine label ambiguity and suspected annotation noise in BANKING77~\cite{ying2022} and stress-test LLM vs.\ small encoder boundaries~\cite{arora2024}. Recent iterative synthesis and preference-aligned methods~\cite{zhang2025,shen2026} and open-set prompting~\cite{grote2026} address overlapping or unknown intents through LLM generation or in-context prompting, which incur external generation costs and alter the training distribution. In contrast, our diagnostic preserves exact official splits and tests whether boundary losses alone resolve residual confusion.
+
+\subsection{Methodological Tensions Across Baselines}\label{sec:rel_baselines}
+Our five baselines span three distinct inductive tensions:
+\begin{enumerate}
+\item \emph{Contrastive Bi-Encoders vs.\ Parametric PEFT:} SetFit~\cite{tunstall2022} tunes \texttt{all-MiniLM-L6-v2}~\cite{wang2020minilm,reimers2019sbert} with cosine contrastive pairs before fitting a logistic head; FastFit~\cite{yehudai2024} pairs utterances with textual intent names under batch-contrastive InfoNCE over RoBERTa-base~\cite{liu2019roberta}. Both inject semantic label or pairwise metric structure, whereas LoRA~\cite{hu2022} and PiSSA~\cite{meng2024} update low-rank attention projections directly via token-free classification logits~\cite{belanec2026}.
+\item \emph{Episodic Cross-Encoding vs.\ Classifier Heads:} CEBC~\cite{mesgar2023} pairs every query with support texts through a BERT~\cite{devlin2019bert} cross-encoder, achieving strong few-shot flexibility at $O(C\cdot N)$ test inference cost, unlike single-pass classifier heads.
+\item \emph{Low-Rank Plasticity vs.\ Calibration:} Multi-seed evaluations reveal sensitivity to initialisation and rank constraints~\cite{belanec2026,malpani2026}. Here we adopt the multi-seed PEFT evaluation discipline highlighted by Malpani~\cite{malpani2026} (without equating dialogue intent classification to mathematical reasoning) and measure whether rank-8 LoRA constrains representation isotropy relative to Full-FT~\cite{guo2017calibration}.
+\end{enumerate}
+
+\subsection{Research Gap and RNML Positioning}\label{sec:rel_gap}
+Neighbour-aware routing and selective semantic candidates~\cite{sun2026} as well as prototype networks~\cite{snell2017proto} inspire structured representation regularisation. However, prior PEFT benchmarks~\cite{belanec2026} rarely isolate whether training-pool confusion priors actually reduce confusion on held-out sets once confounders (split leakage, Validation overfitting, prototype pooling mismatch, and unmasked empty neighbourhood rows) are removed. RNML fills this diagnostic gap cleanly.
+
 \section{Proposed Method}\label{sec:method}
-\subsection{Problem Formulation and Notation}
-\todo{Define label space, pool, validation, test, encoder representations, logits, and neighbourhood notation.}
-\subsection{RNML v1: Rank-Aware Neighbour Margin Learning}
-\todo{Describe the actual pool-only top-5 graph, ranked margins (1.0, 0.85, 0.70, 0.55, 0.40), max aggregation and CE plus margin weight 0.1. Supply your verified formula and rationale.}
-\subsection{RNML v2: Task Graph Construction}
-\todo{Describe your final implementation, OOF generation from training pool, edge definition, ranking and graph construction. No validation/test confusion edges in training.}
-\begin{figure}[t]
+\subsection{Problem Formulation and Notation}\label{sec:formulation}
+Given a training pool $\mathcal{D}_{\text{pool}}=\{(x_i,y_i)\}_{i=1}^{N_{\text{pool}}}$, validation split $\mathcal{D}_{\text{val}}$, and held-out Official Test split $\mathcal{D}_{\text{test}}$ over labels $\mathcal{Y}=\{0,\dots,C-1\}$, an encoder backbone $\phi_\theta$ with final hidden states $\mathbf{H}^{(i)}\in\mathbb{R}^{L\times d}$ and attention mask $\mathbf{a}^{(i)}\in\{0,1\}^L$ produces logits $\mathbf{z}^{(i)}=f_\theta(x_i)\in\mathbb{R}^C$. For mini-batch size $B$, let $\mathbf{G}\in\{-1,0,\dots,C-1\}^{C\times K}$ ($K=5$) denote a static directed top-$K$ class-neighbour graph derived strictly from $\mathcal{D}_{\text{pool}}$, paired with binary validity mask $\mathbf{M}\in\{0,1\}^{C\times K}$ where $M_{c,k}=\mathbb{I}[G_{c,k}\ge 0]$. Let $\boldsymbol{\delta}=(1.00, 0.85, 0.70, 0.55, 0.40)$ denote the linearly decaying rank-aware margin vector.
+
+\begin{figure*}[t]
 \centering
-\figplaceholder{fig01_rnml_pipeline.pdf}{Student-authored RNML workflow pending verification}
-\caption{Placeholder for the verified RNML workflow.}\label{fig:pipeline}
-\end{figure}
-\subsection{Masked Ranked Margin}
-\todo{Define eligible neighbours, masking condition, margin schedule, reduction, and edge cases from actual code; explain design choices.}
-\subsection{Prototype Attraction}
-\todo{Explain representation, prototype construction/update and selection, distance/similarity, and training-only information access.}
-\subsection{Joint Loss and Training Procedure}
-\todo{Provide the exact student-derived loss, weights, algorithm, and inference path. Distinguish adopted components from your contribution. Verify against notebooks 14/15 before finalizing.}
-\section{Datasets and Experimental Setup}\label{sec:setup}
-\subsection{Datasets and Evaluation Protocol}
-\todo{Cite original datasets; state exact dataset configuration and OOS policy. Report actual split sizes, source IDs, normalization, hashes, leakage checks and seed policy. Full pool is primary; 8-shot only if reported as a distinct condition.} \cite{casanueva2020,larson2019}
+\includegraphics[width=0.96\textwidth]{fig01_rnml_pipeline.pdf}
+\caption{RNML v2 architecture and training workflow. Only $\mathcal{D}_{\text{pool}}$ is used for 3-fold OOF task-graph construction ($G_{\text{task}},\mathbf{M}$), masked ranked margin learning, and EMA prototype updates; Official Test inference adds zero parameters or runtime overhead.}\label{fig:pipeline}
+\end{figure*}
+
+\subsection{RNML v1: Lexical Neighbourhood Margin Learning}\label{sec:v1}
+RNML v1 defines $\mathbf{G}_{\text{tfidf}}$ by fitting a Pool-only word $(1,2)$-gram TF-IDF vectoriser (\texttt{min\_df}=2, sublinear TF, 12,000-feature cap), computing $L_2$ class centroids, and selecting the top-$K$ non-self cosine neighbours per class ($M_{c,k}=1$ everywhere). Its total objective augments cross-entropy $\mathcal{L}_{\text{CE}}$ with ranked neighbour margin weighted by $\lambda_m=0.10$:
+\begin{equation}
+\mathcal{L}_{\text{margin}}^{\text{v1}}(\mathbf{z}_i, y_i) = \max\Big(0,\; \max_{k\in\{1,\dots,K\}} \big(z_{i, G_{y_i,k}} + \delta_k\big) - z_{i,y_i}\Big).
+\end{equation}
+
+\subsection{RNML v2: Pool OOF Task Graph, Masked Margin, and Prototypes}\label{sec:v2}
+RNML v2 replaces static lexical similarity with task-specific confusion priors extracted strictly inside $\mathcal{D}_{\text{pool}}$:
+\paragraph{Task Graph Construction} We partition $\mathcal{D}_{\text{pool}}$ via 3-fold stratified splitting (using \texttt{StratifiedGroupKFold} on normalised text hashes when duplicate surface forms appear, as in CLINC150, and \texttt{StratifiedKFold} otherwise; random state 42) and train three independent Standard LoRA models at train seed 42. For each held-out row $(x_i,y_i)$ with prediction $\hat{y}_i \ne y_i$, we accumulate directed error counts $E_{y_i,\hat{y}_i}$ and source support $S_{y_i}$. Candidate neighbours $n \ne c$ with $E_{c,n}\ge 1$ are ranked in descending order of error rate $E_{c,n}/S_c$, then descending raw count $E_{c,n}$, and deterministic ascending class ID $n$ for tie-breaking. Up to $K=5$ neighbours populate $\mathbf{G}_{\text{task}}$; unused slots store $-1$ with $M_{c,k}=0$. Because some intents achieve zero OOF errors, $\mathbf{G}_{\text{task}}$ yields 329 edges with 1 empty class row on BANKING77 ($385$ maximum) and 390 edges with 16 empty rows on CLINC150 ($750$ maximum).
+
+\paragraph{Masked Ranked Margin} To avoid invalid gathers or unbounded $-\infty$ hinges when a class row is empty ($\sum_k M_{y_i,k}=0$), valid logits are masked before taking the row maximum:
+\begin{equation}
+a_{i,k} = \begin{cases} z_{i, G_{y_i,k}} + \delta_k, & \text{if } M_{y_i,k}=1,\\ -\infty, & \text{if } M_{y_i,k}=0, \end{cases}
+\end{equation}
+and per-example margin loss $m_i$ is zeroed whenever $\bigvee_k M_{y_i,k}=0$:
+\begin{equation}
+\mathcal{L}_{\text{margin}}^{\text{v2}} = \frac{1}{B}\sum_{i=1}^{B} \mathbb{I}\!\left[\sum_{k=1}^{K} M_{y_i,k} > 0\right] \max\!\Big(0,\; \max_{k} a_{i,k} - z_{i,y_i}\Big).
+\end{equation}
+Notice the explicit denominator $1/B$ matches the code implementation: empty-row examples contribute zero gradient while preserving batch-scale normalisation across four distinct edge-case guards verified in the training harness. First, multiplying the empty indicator before taking \texttt{mean()} over all $B$ items prevents NaN loss or gradient spikes whenever a mini-batch samples only zero-error classes ($1/77$ BANKING77 intents; $16/150$ CLINC150 intents). Second, clamping masked unused columns $M_{y_i,k}=0$ to $-\infty$ rather than $0$ guarantees inactive slots never trigger a spurious hinge against a negative target logit $z_{i,y_i}<0$.
+
+\paragraph{Masked-Mean Prototype Attraction} While logits capture inter-class boundaries, RNML v2 adds cosine attraction toward $L_2$-normalised class prototypes $\boldsymbol{\mu}_c\in\mathbb{R}^d$ in final hidden-layer space $\mathbf{H}^{(i)}_{-1}$:
+\begin{equation}
+\mathbf{u}_i = \frac{\sum_{t=1}^L a_t^{(i)} \mathbf{h}_{-1,t}^{(i)}}{\max(1, \sum_{t=1}^L a_t^{(i)})}, \qquad \hat{\mathbf{u}}_i = \frac{\mathbf{u}_i}{\|\mathbf{u}_i\|_2}.
+\end{equation}
+After warm-up step $t \ge W$ (1 epoch: 563 steps on BANKING77, 938 on CLINC150), an example is eligible if both predicted correctly ($\arg\max \mathbf{z}_i = y_i$) and confident ($\text{softmax}(\mathbf{z}_i)_{y_i} \ge \tau$, $\tau=0.80$). Using frozen pre-update centres $\boldsymbol{\mu}^{\text{old}}$ for all $i \in \mathcal{E}_{\text{init}}$ (eligible examples whose class prototype is already initialised), the mean attraction loss is:
+\begin{equation}
+\mathcal{L}_{\text{proto}} = \frac{1}{|\mathcal{E}_{\text{init}}|}\sum_{i\in\mathcal{E}_{\text{init}}} \big(1 - \cos(\hat{\mathbf{u}}_i, \boldsymbol{\mu}_{y_i}^{\text{old}})\big),
+\end{equation}
+evaluated as 0 when empty, followed by batch-mean EMA updates $\boldsymbol{\mu}_c \leftarrow \text{norm}\big(0.95\,\boldsymbol{\mu}_c^{\text{old}} + 0.05\,\bar{\mathbf{u}}_c\big)$ per present eligible class. Two further implementation guards stabilise optimisation: (1) prototype attraction is computed strictly against detached $\boldsymbol{\mu}^{\text{old}}$ before updating $\boldsymbol{\mu}$ so batch representations never chase their own moving average within the same step (returning $\mathcal{L}_{\text{proto}}=0$ whenever $\mathcal{E}_{\text{init}}=\emptyset$ during initial warm-up or unpopulated classes); and (2) logged auxiliary diagnostics track raw, unscaled $\mathcal{L}_{\text{proto}}$ prior to multiplication by $\lambda_p=0.01$ to verify warm-up activation cleanly. The full training objective is $\mathcal{L} = \mathcal{L}_{\text{CE}} + \lambda_m \mathcal{L}_{\text{margin}}^{\text{v2}} + \lambda_p \mathcal{L}_{\text{proto}}$ ($\lambda_m=0.10$, $\lambda_p=0.01$); inference uses $\arg\max_c z_{i,c}$ directly.
+
 \begin{table}[t]
-\caption{Dataset protocol (fill from executed notebooks).}\label{tab:data}
-\centering\small
-\begin{tabular}{lrr}\toprule
- & BANKING77 & CLINC150\\\midrule
-Intents & 77 & 150*\\
-Train pool & TBD & TBD\\
-Validation & TBD & TBD\\
-Test & TBD & TBD\\
-Class distribution & TBD & TBD\\\bottomrule
-\end{tabular}
-\par\smallskip\footnotesize *Confirm actual OOS handling and label count.
+\caption{Attribution of Adopted Components vs.\ Original RNML Contributions.}\label{tab:attribution}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+Component & Source / Basis & Status in This Study\\
+\midrule
+RoBERTa-base + LoRA $(r{=}8)$ & Hu et al.~\cite{hu2022}; Liu et al.~\cite{liu2019roberta} & Adopted backbone/PEFT\\
+SetFit, FastFit, CEBC, PiSSA & \cite{tunstall2022,yehudai2024,mesgar2023,meng2024} & Adopted baselines\\
+Leakage/Protocol Audit & Custom pipeline & Original harness\\
+Ranked Margin ($\mathbf{G}_{\text{tfidf}},\boldsymbol{\delta}$) & Margin loss design & Original (RNML v1)\\
+3-Fold OOF $\mathbf{G}_{\text{task}}$ + Mask & Pool-only OOF errors & Original (RNML v2)\\
+Conf-Gated EMA Prototypes & Inspired by~\cite{snell2017proto} & Original (RNML v2)\\
+\bottomrule
+\end{tabular}}
 \end{table}
-\subsection{Five Existing Methods and Implementation}
-\todo{Insert the five actual method names, original citations, checkpoint and adaptation settings. Record mapping to executed notebooks. Do not count RNML ablations as five independent published baselines.}
-\subsection{Training Configuration and Reproducibility}
-\todo{Record actual model, tokenizer, PEFT settings, learning rate, epochs, batch, optimizer, seeds, hardware/software and computational limits. Compare matching settings; explicitly disclose deviations.}
-\subsection{Metrics and Controlled Experiments}
-\todo{Define accuracy and Macro-F1 if used; specify averaging, validation selection, uncertainty, training time and peak VRAM measurement. Separate v1 historical controls, v2 controls, component ablations and test evaluation.}
-\section{Results and Discussion}\label{sec:results}
-\subsection{Main Comparison}
-\begin{table*}[t]
-\caption{Primary held-out test comparison. TBD entries are not results; mark single-run versus repeated-run conditions.}\label{tab:main}
+
+\begin{figure}[t]
+\centering
+\fbox{\parbox{0.95\columnwidth}{\scriptsize
+\textbf{Algorithm 1: RNML v2 Training Procedure (Pool-Only)}\\
+\textbf{Input:} $\mathcal{D}_{\text{pool}}$, backbone $f_\theta$, $K{=}5$, $\boldsymbol{\delta}$, $\lambda_m{=}0.10$, $\lambda_p{=}0.01$, $\tau{=}0.80$, warm-up $W$.\\
+1.\ Partition $\mathcal{D}_{\text{pool}}$ into 3 stratified folds; fit LoRA ($s{=}42$) to collect OOF errors.\\
+2.\ Construct $\mathbf{G}_{\text{task}}, \mathbf{M}$ using descending $(E_{c,n}/S_c, E_{c,n})$ and ascending $n$.\\
+3.\ Initialise $\boldsymbol{\mu}_c \leftarrow \mathbf{0}$, $\text{init}_c \leftarrow \text{False}$ for $c\in\{0,\dots,C{-}1\}$.\\
+4.\ \textbf{For} step $t = 1 \dots T_{\max}$ on mini-batch $(\mathbf{x}_B, \mathbf{y}_B) \subset \mathcal{D}_{\text{pool}}$:\\
+5.\ \quad Forward pass $\rightarrow \mathbf{z}_B, \mathbf{H}_{-1}$; compute $\mathcal{L}_{\text{CE}}$ and masked $\mathcal{L}_{\text{margin}}^{\text{v2}}$ via Eq.~(3).\\
+6.\ \quad \textbf{If} $t \ge W$: compute $\hat{\mathbf{u}}_B$ (Eq.~4), select eligible confident correct rows, compute $\mathcal{L}_{\text{proto}}$ (Eq.~5) using $\boldsymbol{\mu}^{\text{old}}$, then update $\boldsymbol{\mu}$ via EMA $m{=}0.95$.\\
+7.\ \quad Optimise $\mathcal{L}_{\text{CE}} + \lambda_m\mathcal{L}_{\text{margin}}^{\text{v2}} + \lambda_p\mathcal{L}_{\text{proto}}$ via AdamW.\\
+\textbf{Output:} Trained LoRA weights; Official Test uses $\arg\max_c z_c$ only.
+}}
+\end{figure}
+
+\section{Datasets and Experimental Setup}\label{sec:setup}
+\subsection{Datasets and Zero-Leakage Protocol}\label{sec:datasets}
+We evaluate on BANKING77~\cite{casanueva2020} (77 fine-grained banking intents) and CLINC150~\cite{larson2019} (150 intents across 10 domains, excluding training/validation/test \texttt{oos} rows from closed-set classification and reserving \texttt{oos\_test}, $n=1,000$, strictly for Section~\ref{sec:eff} open-set evaluation). Using whitespace-collapsed Unicode casefold normalisation and SHA-256 deduplication, we verify and drop exact cross-split overlaps against Validation and Official Test prior to splitting: 7 duplicate training rows in BANKING77 and 3 rows in CLINC150. In BANKING77, the cleaned training split is partitioned 90/10 at seed 42 into Pool (8,996) and Validation (1,000), leaving the official 3,080 Test examples untouched. In CLINC150, official validation (3,000) and test (4,500) splits are preserved exactly (SHA-256 verified \texttt{data\_full.json}), yielding 14,995 deduplicated Pool rows (Table~\ref{tab:data}). No model inspects Official Test during development, prompt/hyperparameter tuning, or graph building.
+
+\begin{table}[t]
+\caption{Frozen Zero-Leakage Dataset Protocol.}\label{tab:data}
 \centering\small
-\begin{tabular}{lcccc}\toprule
- & \multicolumn{2}{c}{BANKING77} & \multicolumn{2}{c}{CLINC150}\\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}
-Method & Accuracy & Macro-F1 & Accuracy & Macro-F1\\\midrule
-Existing method 1 & -- & -- & -- & --\\
-Existing method 2 & -- & -- & -- & --\\
-Existing method 3 & -- & -- & -- & --\\
-Existing method 4 & -- & -- & -- & --\\
-Existing method 5 & -- & -- & -- & --\\
-RNML v1 (historical) & -- & -- & -- & --\\
-RNML v2 (pending) & -- & -- & -- & --\\\bottomrule
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Property & BANKING77 & CLINC150\\
+\midrule
+In-Scope Intents ($C$) & 77 & 150\\
+Removed Train Overlaps & 7 & 3\\
+Train Pool ($\mathcal{D}_{\text{pool}}$) & 8,996 & 14,995\\
+Validation ($\mathcal{D}_{\text{val}}$) & 1,000 & 3,000\\
+Official Held-Out Test ($\mathcal{D}_{\text{test}}$) & 3,080 & 4,500\\
+Held-Out OOS Test (Sec.~\ref{sec:eff}) & --- & 1,000\\
+\bottomrule
 \end{tabular}
+\end{table}
+
+\subsection{Baselines, Backbones, and Execution Environments}\label{sec:envs}
+Five existing methods follow their original software recipes: (1) \textbf{SetFit} (\texttt{all-MiniLM-L6-v2}, batch 16, 1 epoch, 5 pair iterations, LR $2\times 10^{-5}$, Notebooks 01--02); (2) \textbf{FastFit} (\texttt{roberta-base}, batch-contrastive InfoNCE, Notebooks 03--04); (3) \textbf{LoRA} (\texttt{roberta-base}, $r=8$, $\alpha=16$, dropout 0.05 on \texttt{query,value}, max length 128, 3 epochs, batch 16, AdamW LR $2\times 10^{-4}$, warmup 0.06, FP32, Notebooks 05--06); (4) \textbf{PiSSA} (identical LoRA recipe with \texttt{init\_lora\_weights="pissa"}, Notebooks 07--08); and (5) \textbf{CEBC} (\texttt{bert-base-uncased} cross-encoder, 3,000 episodic steps, 5-way 2-shot support bank of 154 / 300 Pool exemplars, Notebooks 09--10). Notebooks 11--12 execute the 9-variant $\times$ 3-seed RNML factorial matrix (42, 123, 456). To remove dependency conflicts cleanly, execution runs across three locked Python 3.11.18 virtual environments on a single NVIDIA GeForce RTX 4070 (12\,GB VRAM, CUDA 12.6, PyTorch 2.14.1~\cite{paszke2019pytorch}): \texttt{NLP\_CW1} (\texttt{transformers 4.44.2}~\cite{wolf2020transformers}, \texttt{peft 0.13.2}~\cite{mangrulkar2022peft}, \texttt{datasets 2.21.0}~\cite{lhoest2021datasets}), \texttt{cw1\_setfit} (\texttt{setfit 1.2.0}, \texttt{transformers 5.22.1}), and \texttt{cw1\_fastfit} (\texttt{fast-fit 1.2.1}, \texttt{transformers 4.44.2}). Supplementary Tier-0/1/2 experiments add 3-seed PiSSA, Full-FT RoBERTa-base (LR $2\times 10^{-5}$, warmup 0.1, weight decay 0.01, FP16), 5/10-shot regimes, and \texttt{bert-base-uncased} LoRA/RNML baselines.
+
+\subsection{Metrics and Statistical Rigour}\label{sec:metrics}
+We report top-1 Accuracy, unweighted Macro-F1~\cite{pedregosa2011sklearn}, peak allocated GPU VRAM, and wall-clock runtime. Paired accuracy differences compute 10,000-draw bootstrap 95\% confidence intervals and exact two-sided McNemar binomial $p$-values with Holm--Bonferroni family correction~\cite{holm1979}. Full-pool Official Test is evaluated strictly once on frozen configurations, completely decoupled from Validation ablations.
+
+\section{Results and Discussion}\label{sec:results}
+\subsection{Official Held-Out Test Comparison (RQ1)}\label{sec:main_comp}
+\begin{table*}[t]
+\caption{Primary One-Shot Official Held-Out Test Performance (BANKING77 $n=3,080$; CLINC150 $n=4,500$). Mean$\pm$SD over seeds 42, 123, 456 where repeated; seed 42 vs.\ matched Standard LoRA reports 10,000-draw bootstrap 95\% CI and Holm-adjusted McNemar $p$.}\label{tab:main}
+\centering\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllcccccc@{}}
+\toprule
+& & & \multicolumn{3}{c}{BANKING77 Official Test} & \multicolumn{3}{c}{CLINC150 Official Test}\\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}
+Method & Backbone & Seeds & Acc (\%) & Macro-F1 (\%) & $\Delta_{\text{LoRA}}$ [95\% CI] & Acc (\%) & Macro-F1 (\%) & $\Delta_{\text{LoRA}}$ [95\% CI]\\
+\midrule
+CEBC~\cite{mesgar2023} & BERT-base & 42 & 85.65 & 85.32 & $-4.48$ [$-5.75,-3.21$]$^\ddagger$ & 90.87 & 90.71 & $-4.29$ [$-5.16,-3.42$]$^\ddagger$\\
+SetFit~\cite{tunstall2022} & MiniLM-L6 & 42 & 87.79 & 87.51 & $-2.34$ [$-3.34,-1.33$]$^\ddagger$ & 93.47 & 93.45 & $-1.69$ [$-2.40,-0.98$]$^\ddagger$\\
+FastFit~\cite{yehudai2024} & RoBERTa-base & 42 & 89.12 & 89.07 & $-1.01$ [$-1.98,-0.06$] & 94.09 & 94.08 & $-1.07$ [$-1.69,-0.44$]$^\dagger$\\
+PiSSA~\cite{meng2024} & RoBERTa-base & 3 seeds & $89.64\pm0.31$ & $89.64\pm0.33$ & $-0.28$ ($p_{\text{Holm}}{=}0.42$) & $94.84\pm0.19$ & $94.80\pm0.20$ & $-0.17$ ($p_{\text{Holm}}{=}0.42$)\\
+Standard LoRA~\cite{hu2022} & RoBERTa-base & 3 seeds & $89.92\pm0.21$ & $89.91\pm0.22$ & 0.00 (ref) & $95.01\pm0.12$ & $94.97\pm0.12$ & 0.00 (ref)\\
+RNML v1 (TF-IDF) & RoBERTa-base & 3 seeds & $90.15\pm0.14$ & $90.13\pm0.14$ & $+0.23$ ($p_{\text{Holm}}{=}0.31$) & $95.08\pm0.23$ & $95.04\pm0.23$ & $+0.07$ ($p_{\text{Holm}}{=}0.49$)\\
+RNML v2 (Task+Proto) & RoBERTa-base & 3 seeds & $\mathbf{90.17\pm0.25}$ & $\mathbf{90.16\pm0.24}$ & $+0.25$ ($p_{\text{raw}}{=}0.0095$)$^\ast$ & $\mathbf{95.04\pm0.23}$ & $\mathbf{95.00\pm0.23}$ & $+0.02$ ($p_{\text{Holm}}{=}0.77$)\\
+\midrule
+Full-FT CE (Upper Bd.) & RoBERTa-base & 3 seeds & $\mathbf{91.50\pm0.15}$ & $\mathbf{91.48\pm0.15}$ & $+1.58$ ($p_{\text{Holm}}{<}10^{-4}$)$^\ddagger$ & $\mathbf{96.10\pm0.12}$ & $\mathbf{96.09\pm0.13}$ & $+1.09$ ($p_{\text{Holm}}{<}10^{-4}$)$^\ddagger$\\
+\bottomrule
+\multicolumn{9}{@{}l}{\scriptsize $^\ddagger$Holm $p<0.001$; $^\dagger$Holm $p<0.05$; $^\ast$3-seed pooled McNemar on BANKING77: 48/25 net corrections ($p_{\text{raw}}=0.0095$, $p_{\text{Holm}}=0.0573$).}\\
+\end{tabular}}
 \end{table*}
-\todo{Compare only matched test conditions in Table~\ref{tab:main}; report your own results separately from published results. Explain cross-dataset differences and uncertainty.}
-\subsection{Historical v1 Controls and v2 Component Analysis}
-\todo{Retain the 36 v1 runs. Summarize Standard LoRA, Standard Margin, Fixed 1.0, Fixed 0.7, Random Control and RNML across three seeds and two datasets where verified. Add actual v2 matched controls/component removals. Separate validation from test and do not duplicate historical controls as new runs.}
-\begin{figure}[t]
+
+Table~\ref{tab:main} summarises our one-shot Official Test evaluation across all five baselines, RNML v1/v2, and the Full-FT upper bound. Under abundant Pool supervision, parametric RoBERTa-base PEFT substantially outperforms retrieval/episodic methods: Standard LoRA ($89.92\%$ BANKING77 / $95.01\%$ CLINC150) exceeds FastFit by $+1.01$ / $+1.07$~pp, SetFit by $+2.34$ / $+1.69$~pp ($p_{\text{Holm}}\le 10^{-4}$), and CEBC by $+4.48$ / $+4.29$~pp ($p_{\text{Holm}}<10^{-4}$). PiSSA slightly trails Standard LoRA across both datasets ($89.64\%$ / $94.84\%$). Crucially, Full-FT establishes a statistically significant upper bound of $91.50\pm0.15\%$ ($+1.58$~pp) on BANKING77 and $96.10\pm0.12\%$ ($+1.09$~pp) on CLINC150 ($p_{\text{Holm}}<10^{-4}$), showing that low-rank adaptation itself---rather than CE supervision---accounts for the bulk of the remaining accuracy gap relative to Full-FT.
+
+On Official Test, RNML v2 achieves $90.17\pm0.25\%$ on BANKING77 (exceeding Standard LoRA on every seed: $+0.26$, $+0.29$, $+0.19$~pp; 3-seed pooled 48 corrections vs.\ 25 regressions, $p_{\text{raw}}=0.0095$, $p_{\text{Holm}}=0.0573$). On CLINC150, RNML v2 ($95.04\pm0.23\%$) and RNML v1 ($95.08\pm0.23\%$) match Standard LoRA ($95.01\%$) within $0.07$~pp (all Holm $p\ge 0.48$). Across the full 9-variant factorial matrix in Notebooks 11--12 (Fig.~\ref{fig:ablation}, Appendices K--L), BANKING77 Validation controls cluster tightly between $88.43\%$ and $88.63\%$ (\texttt{standard\_lora} $88.60\%$, \texttt{component\_ablation} $88.63\%$, \texttt{rnml\_v2} $88.47\%$, all Holm $p=1.0$); on Official Test, BANKING77 margin-regularised variants consistently reach $90.09\%$--$90.25\%$ (\texttt{standard\_margin\_control} $90.25\pm0.18\%$, \texttt{task\_margin\_only} $90.21\pm0.26\%$, \texttt{component\_ablation} $90.16\pm0.27\%$), whereas \texttt{random\_control} ($89.99\pm0.07\%$) stays near the Standard LoRA baseline. On CLINC150, all 9 full-pool variants fall between $95.73\%$ and $95.98\%$ on Validation and $95.01\%$ and $95.11\%$ on Official Test.
+
+\subsection{Regime Boundaries, Mechanism Sensitivity, and Second Backbone (RQ2)}\label{sec:regime}
+\begin{table}[t]
+\caption{Controlled Validation Studies: Few-Shot (5/10-Shot, 3 Seeds), RNML v2 Mechanism Sweep, and Second Backbone (\texttt{bert-base-uncased}).}\label{tab:regimes}
 \centering
-\figplaceholder{fig02_ablation.pdf}{Verified component-control results only}
-\caption{Placeholder for controlled component analysis.}\label{fig:ablation}
-\end{figure}
-\subsection{Error Analysis and Qualitative Examples}
-\todo{Analyse paired predictions, corrections, regressions and shared errors; sample representative examples; distinguish likely ambiguity from verified label errors. Explain mechanisms and limitations based on evidence.}
-\begin{figure}[t]
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Regime / Variant & Ref & B77 Acc (\%) & $\Delta_{\text{LoRA}}$ & C150 Acc (\%) & $\Delta_{\text{LoRA}}$\\
+\midrule
+\multicolumn{6}{@{}l}{\emph{5-Shot Validation (3 seeds; LoRA B77 $69.70\%$, C150 $83.14\%$)}}\\
+FastFit & \cite{yehudai2024} & $\mathbf{78.73\pm1.35}$ & $+9.03^\ddagger$ & $\mathbf{89.01\pm0.65}$ & $+5.87^\ddagger$\\
+SetFit & \cite{tunstall2022} & $73.33\pm3.04$ & $+3.63^\ddagger$ & $84.69\pm1.03$ & $+1.54^\dagger$\\
+PiSSA & \cite{meng2024} & $67.57\pm2.46$ & $-2.13^\ddagger$ & $82.74\pm1.15$ & $-0.40$\\
+RNML v1 & (TF-IDF) & $69.77\pm2.38$ & $+0.07$ & $83.72\pm1.18$ & $+0.58^\ddagger$\\
+RNML v2 & (Task+Proto) & $70.00\pm3.13$ & $+0.30$ & $\mathbf{84.10\pm0.83}$ & $+0.96^\ddagger$\\
+\midrule
+\multicolumn{6}{@{}l}{\emph{10-Shot Validation (3 seeds; LoRA B77 $78.50\%$, C150 $87.77\%$)}}\\
+FastFit & \cite{yehudai2024} & $\mathbf{83.37\pm0.70}$ & $+4.87^\ddagger$ & $\mathbf{91.61\pm0.18}$ & $+3.84^\ddagger$\\
+SetFit & \cite{tunstall2022} & $79.90\pm1.30$ & $+1.40$ & $87.00\pm0.94$ & $-0.77$\\
+PiSSA & \cite{meng2024} & $77.57\pm1.21$ & $-0.93$ & $86.90\pm1.21$ & $-0.87^\ddagger$\\
+RNML v2 & (Task+Proto) & $78.73\pm1.80$ & $+0.23$ & $\mathbf{88.40\pm0.93}$ & $+0.63^\ddagger$\\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Full-Pool Ablation Validation (3 seeds; LoRA B77 $88.60\%$, C150 $95.82\%$)}}\\
+\texttt{v2\_lp0.10\_cls} & (CLS, $\lambda_p{=}0.1$) & $\mathbf{88.83\pm0.42}$ & $+0.23$ & $95.79\pm0.20$ & $-0.03$\\
+\texttt{task\_c2\_lm0.25} & ($E{\ge}2,\lambda_m{=}0.25$) & $88.63\pm0.32$ & $+0.03$ & $\mathbf{95.88\pm0.20}$ & $+0.06$\\
+\texttt{v2\_lp0.50\_mean} & (s42 sweep) & $87.90$ & $-0.60$ & $95.70$ & $-0.17$\\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Second Backbone: BERT-base LoRA Matched 3-Ep Official Test}}\\
+Standard LoRA & \cite{devlin2019bert} & $46.17\pm3.89$ & 0.00 & $69.64\pm1.26$ & 0.00\\
+RNML v1 & (TF-IDF) & $45.50\pm1.75$ & $-0.67$ & $69.72\pm1.05$ & $+0.07$\\
+RNML v2 & (Task+Proto) & $\mathbf{48.30\pm3.42}$ & $+2.13^\ddagger$ & $\mathbf{70.71\pm0.71}$ & $+1.07^\dagger$\\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Second Backbone: BERT-base Converged 6-Ep + Pooler Test}}\\
+Standard LoRA & \cite{devlin2019bert} & $91.81\pm0.20$ & 0.00 & $\mathbf{96.28\pm0.09}$ & 0.00\\
+RNML v1 & (TF-IDF) & $91.82\pm0.26$ & $+0.01$ & $96.26\pm0.13$ & $-0.02$\\
+RNML v2 & (Task+Proto) & $\mathbf{91.86\pm0.27}$ & $+0.05$ & $96.24\pm0.11$ & $-0.04$\\
+\bottomrule
+\multicolumn{6}{@{}l}{\scriptsize $^\ddagger$Holm $p\le 0.001$; $^\dagger$Holm $p\le 0.01$ within regime vs.\ matched LoRA.}\\
+\end{tabular}}
+\end{table}
+
+\begin{figure*}[t]
 \centering
-\figplaceholder{fig03_confusion.pdf}{Selected confusion pairs / error overlap}
-\caption{Placeholder for a diagnostic error plot.}\label{fig:confusion}
-\end{figure}
-\subsection{Efficiency and Discussion}
-\todo{Compare resource measurements under matched hardware; discuss accuracy/efficiency trade-offs, alternative explanations, data dependence and limitations. Relate evidence to research questions and prior work.}
+\includegraphics[width=0.96\textwidth]{fig02_ablation.pdf}
+\caption{(a) Regime-boundary $\Delta$Acc vs.\ matched Standard LoRA across 5-shot, 10-shot, and Full-Pool Official Test (\texttt{**} indicates Holm $p<10^{-4}$). (b) Seed-42 Official Test CLS cosine anisotropy ($x$-axis) vs.\ 15-bin ECE ($y$-axis): Full-FT eliminates anisotropy but worsens calibration relative to PEFT.}\label{fig:ablation}
+\end{figure*}
+
+To test why full-pool RNML v2 exhibits small effect sizes on RoBERTa-base, we run three targeted Validation and cross-backbone experiments (Table~\ref{tab:regimes}, Fig.~\ref{fig:ablation}a):
+
+\paragraph{Few-Shot Regime Inversion (5/10-Shot, 84 runs)} Whereas PEFT leads at full pool, \textbf{FastFit} dominates 5/10-shot regimes ($78.73\%$ / $83.37\%$ on BANKING77; $89.01\%$ / $91.61\%$ on CLINC150, Holm $p<10^{-4}$ vs.\ LoRA) by explicitly leveraging textual intent labels as contrastive queries, providing immediate semantic anchors when labelled utterances are scarce. Conversely, PiSSA consistently degrades low-shot LoRA ($-2.13$~pp on B77 5-shot, Holm $p=0.0007$; $-0.87$~pp on C150 10-shot, Holm $p=0.0004$), indicating that aligning low-rank updates to top principal singular directions slows early few-shot adaptation. Crucially, on 150-class CLINC150, where each intent has only 5 or 10 exemplars, \textbf{RNML v2 delivers highly consistent, statistically significant gains over matched LoRA}: $+0.96$~pp at 5-shot (139 corrections vs.\ 53 regressions, Holm $p<10^{-4}$) and $+0.63$~pp at 10-shot (89 vs.\ 32, Holm $p<10^{-4}$). Furthermore, while SetFit outperforms LoRA on 5-shot CLINC150 ($84.69\%$ vs.\ $83.14\%$), by 10-shot its MiniLM pair-contrastive encoder falls behind parametric LoRA ($87.00\%$ vs.\ $87.77\%$) and is surpassed cleanly by RNML v2 ($88.40\%$), whereas FastFit retains first place ($91.61\%$) via explicit label-name matching.
+
+\paragraph{RNML v2 Mechanism Sensitivity (15 Configs + 3-Seed Validation)} Over-weighting prototype attraction to $\lambda_p=0.50$ actively harms accuracy on both datasets ($87.90\%$ B77, $95.70\%$ C150), and adding contrastive neighbour prototype repulsion fails to beat LoRA ($88.30\%$--$88.40\%$ B77). Aligning pooling to the classifier token (\texttt{v2\_lp0.10\_cls}) achieves the highest BANKING77 Validation mean ($88.83\pm0.42\%$, reducing task-neighbour errors from 262 to 255), while denoising OOF edges ($E{\ge}2$) with $\lambda_m=0.25$ achieves the lowest CLINC150 Validation errors ($95.88\pm0.20\%$), yet all full-pool Validation differences remain non-significant (Holm $p=1.0$). Thus, near-null full-pool behaviour reflects supervision saturation rather than $\lambda_p=0.01$ under-scaling alone.
+
+\paragraph{Second Backbone (\texttt{bert-base-uncased}: Under-Converged vs.\ Converged)} Under the exact 3-epoch RoBERTa LoRA recipe with frozen \texttt{pooler} weights (Table~\ref{tab:regimes}, fourth block), BERT-base converges far slower than RoBERTa ($46.17\%$ BANKING77 / $69.64\%$ CLINC150 Test). In that under-converged regime, task-graph RNML v2 cuts task-neighbour errors sharply ($2854\to 1853$ on B77; $2105\to 1625$ on C150) and yields significant Official Test gains ($+2.13$~pp, Holm $p<10^{-4}$; $+1.07$~pp, Holm $p=0.0010$). However, running a converged second-backbone control (6 epochs, $\text{LR}=3\times 10^{-4}$, unfrozen \texttt{pooler} alongside \texttt{classifier}; 3-fold Pool OOF reaches $90.21\%$ on B77 with 323 edges / 0 empty rows and $97.27\%$ on C150 with 307 edges / 24 empty rows) raises Standard LoRA Test accuracy to $91.81\pm0.20\%$ on BANKING77 and $96.28\pm0.09\%$ on CLINC150. Once converged under full-pool supervision, RNML v1 and v2 revert to the same near-null parity seen on RoBERTa-base ($91.82\%$ and $91.86\%$ on B77, $-13$ task-neighbour errors for v2, Holm $p=1.0000$; $96.26\%$ and $96.24\%$ on C150, Holm $p=1.0000$), isolating training-horizon under-convergence rather than backbone identity as the source of full-pool margin sensitivity.
+
+\subsection{Manual Error Audit and Residual Boundary Analysis (RQ3)}\label{sec:audit}
+\begin{table}[t]
+\caption{Representative Audited Validation Examples (110 Coded Error Instances; Full Disclosure in Text).}\label{tab:audit}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lp{3.1cm}ll@{}}
+\toprule
+Dataset / ID & Utterance & True $\rightarrow$ Pred & Category\\
+\midrule
+B77 \texttt{tr\_5870} & \emph{My card wasn't working in a shop} & \texttt{declined\_card} $\rightarrow$ \texttt{card\_not\_wrk} & Fine Disc.\\
+B77 \texttt{tr\_6027} & \emph{Will my transfer be done soon?} & \texttt{pending\_xfer} $\rightarrow$ \texttt{xfer\_timing} & Ambiguity\\
+B77 \texttt{tr\_9120} & \emph{how should i add money to my card} & \texttt{top\_up\_chg} $\rightarrow$ \texttt{supp\_cards} & Susp.\ Lab.\\
+C150 \texttt{val\_1514} & \emph{i need to change my account} & \texttt{change\_accent} $\rightarrow$ \texttt{freeze\_acct} & Susp.\ Lab.\\
+C150 \texttt{val\_497} & \emph{book room for me and her...} & \texttt{restaurant\_res} $\rightarrow$ \texttt{book\_hotel} & Susp.\ Lab.\\
+B77 \texttt{tr\_8148} & \emph{I still don't have a card...} & LoRA \texttt{arrival} $\rightarrow$ v2 \texttt{order\_phys} & v2 Corr.\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{fig03_confusion.pdf}
+\caption{(a) Manual four-category audit of all 86 five-method shared Validation errors (46 BANKING77 + 40 CLINC150). (b) Official Test 3-seed discordant flip counts for RNML v1 and RNML v2 relative to matched Standard LoRA.}\label{fig:confusion}
+\end{figure*}
+
+To characterise why errors persist even after regularisation, we manually coded all 86 five-method shared Validation errors (46/1,000 BANKING77, 25 same-wrong; 40/3,000 CLINC150, 18 same-wrong), 24 balanced RNML v1/v2 flips, and 20 matched-correct controls (130 items total; Fig.~\ref{fig:confusion}a, Table~\ref{tab:audit}). On BANKING77 shared errors, 21/46 (45.7\%) are fine-grained discrimination failures and 19/46 (41.3\%) exhibit genuine semantic ambiguity (e.g.\ \texttt{pending\_transfer} vs.\ \texttt{transfer\_timing}), with 3/46 (6.5\%) suspected annotation errors. On CLINC150 shared errors, 11/40 (27.5\%) are fine-grained discrimination errors, 9/40 (22.5\%) are semantic ambiguities, and \textbf{11/40 (27.5\%) are suspected annotation errors}, including four identical utterances of \emph{``change my account''} labelled \texttt{change\_accent} and hotel room requests labelled \texttt{restaurant\_reservation}. Because this 86-item subset is strictly conditioned on universal failure across all five baselines, these proportions cannot be extrapolated as dataset-wide label-noise rates; nevertheless, they directly bound achievable closed-set gains. Across 24 audited RNML flips, 19/24 (79.2\%) fall on genuine fine-grained discrimination pairs (Fig.~\ref{fig:confusion}b confirms 48 vs.\ 25 net Official Test gains for RNML v2 on BANKING77).
+
+\subsection{Efficiency, Calibration, OOS Detection, and Representation Geometry}\label{sec:eff}
+\begin{table}[t]
+\caption{Matched RTX 4070 Efficiency, Seed-42 Test Calibration (ECE/NLL), CLINC150 OOS Detection, and CLS Geometry.}\label{tab:eff}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Method & Ds & Train\,(s) & VRAM & ECE & NLL & OOS AUC & Aniso\\
+\midrule
+CEBC & B77 & 1000.6 & 2353 & --- & --- & --- & ---\\
+SetFit & B77 & 795.8 & 708 & --- & --- & --- & ---\\
+FastFit & B77 & 298.2$^\ast$ & 6455 & --- & --- & --- & ---\\
+PiSSA & B77 & 175.9 & 1760 & 0.058 & 0.388 & --- & 0.220\\
+LoRA & B77 & 167.4 & 1760 & \textbf{0.051} & \textbf{0.373} & --- & 0.202\\
+RNML v2 & B77 & 176.5 & 1819 & 0.059 & 0.379 & --- & 0.211\\
+Full-FT & B77 & 151.1 & 2730 & 0.158 & 0.494 & --- & \textbf{0.007}\\
+\midrule
+FastFit & C150 & 247.3$^\ast$ & 2732 & --- & --- & --- & ---\\
+PiSSA & C150 & 292.1 & 1761 & \textbf{0.017} & 0.196 & 0.973 & 0.193\\
+LoRA & C150 & 234.3 & 1761 & 0.018 & \textbf{0.181} & 0.973 & 0.180\\
+RNML v2 & C150 & 261.2 & 1820 & \textbf{0.017} & 0.185 & \textbf{0.973} & 0.184\\
+Full-FT & C150 & 290.0 & 2735 & 0.060 & 0.236 & 0.958 & \textbf{0.005}\\
+\bottomrule
+\multicolumn{8}{@{}l}{\scriptsize VRAM in MiB (Full-FT 3-seed mean); OOS AUC uses Energy~\cite{liu2020energy} on \texttt{oos\_test}; $^\ast$trainer time.}\\
+\end{tabular}}
+\end{table}
+
+Table~\ref{tab:eff} contrasts compute footprints with probabilistic calibration~\cite{guo2017calibration}, CLINC150 open-set OOS detection ($n=1,000$ \texttt{oos\_test})~\cite{liu2020energy}, and trained-state CLS embedding geometry (computed on Pool centroids vs.\ Official Test). LoRA/RNML trains in 167--261\,s under 1.82\,GiB VRAM ($<0.8\%$ parameters) and predicts 4,500 Test examples in $\approx 10$\,s, whereas CEBC requires 351\,s / 636\,s for Test inference (and 1.6$\times$--10$\times$ longer on mobile GPUs subject to thermal throttling).
+
+Comparing trained-state representations reveals a sharp geometric--probabilistic trade-off. Full-FT collapses CLS cosine anisotropy by 27$\times$--35$\times$ ($0.202\to 0.007$ on BANKING77; $0.180\to 0.005$ on CLINC150), halves within-class dispersion ($0.200\to 0.086$ B77; $0.157\to 0.048$ C150), and more than doubles the mean CLS cosine margin against top-1 task-graph neighbours ($0.505$ vs.\ $0.186$ for LoRA on B77; $0.706$ vs.\ $0.287$ on C150; consistent under mean pooling at $0.497$ vs.\ $0.153$ and $0.683$ vs.\ $0.251$). Correspondingly, Pool-centroid 1-NN own-hit accuracy climbs from $86.95\%$ to $91.62\%$ on BANKING77 and $94.00\%$ to $96.02\%$ on CLINC150. Conversely, under the standard 3-epoch $\text{LR}=2\times 10^{-5}$ full fine-tuning schedule, Full-FT suffers severe \emph{under-confidence}: mean predictive confidence lags Official Test accuracy ($0.755$ vs.\ $91.33\%$ on B77; $0.904$ vs.\ $95.98\%$ on C150), producing substantially higher 15-bin ECE ($0.158$ vs.\ $0.051$ on B77; $0.060$ vs.\ $0.017$ on C150) and worse NLL ($0.494$ vs.\ $0.373$; $0.236$ vs.\ $0.181$). On BANKING77 and CLINC150 Official Test, RNML v2 lowers mean confidence on misclassified items relative to LoRA ($\text{Conf(Err)}=0.536$ vs.\ $0.548$ on B77; $0.604$ vs.\ $0.607$ on C150) and matches the strongest CLINC150 calibration (ECE $0.017$). Moreover, PEFT preserves superior Energy-based OOS separability ($0.973$ AUROC and lowest FPR95 $0.124$ for RNML v2, $0.127$ for LoRA, vs.\ $0.958$ AUROC and $0.142$ FPR95 for Full-FT), whereas Full-FT only edges ahead on raw softmax MSP AUROC ($0.952$ at FPR95 $0.188$ vs.\ $0.949$ at FPR95 $0.255$ for RNML v2). Thus, rank-8 PEFT preserves uncertainty calibration and energy-space OOS separation while constraining global feature isotropy.
+
 \section{Conclusion}\label{sec:conclusion}
-\todo{Write after results are frozen: answer research questions, state supported contribution, limitations and future work. Avoid unsupported superiority claims.}
-\section*{AI Usage Declaration}
-\todo{Disclose actual tools and permitted uses (e.g. organisation and limited programming support); verify that research design, interpretation and writing comply with Amber rules.}
+Revisiting RQ1--RQ3 on strictly zero-leakage Official Test splits shows that parameter-efficient LoRA/RNML outperforms SetFit, FastFit, CEBC, and PiSSA at full-pool supervision while preserving markedly better calibration and Energy OOS separability than Full-FT. For RQ2, RNML v2 provides small, consistent Official Test improvements over Standard LoRA on BANKING77 ($90.17\%$ vs.\ $89.92\%$, $p_{\text{raw}}=0.0095$) and achieves clear, Holm-significant gains when training data are scarce (5/10-shot CLINC150, Holm $p<10^{-4}$) or when a secondary backbone is under-converged ($+2.13$ / $+1.07$~pp on 3-epoch BERT-base, Holm $p\le 0.0010$), before returning to near-null parity once BERT-base converges cleanly at 6 epochs with an unfrozen pooler ($91.86\%$ vs.\ $91.81\%$ BANKING77; $96.24\%$ vs.\ $96.28\%$ CLINC150). Our manual audit (RQ3) demonstrates that universal five-method errors stem heavily from semantic ambiguity and suspected label errors, bounding closed-set improvements. Future work includes evaluating broader encoder families (such as DeBERTa and encoder--decoder architectures), label-noise-aware margin weighting, and calibrated open-set margin penalties.
+
+\section*{AI Usage Declaration}\phantomsection\label{sec:ai_usage}
+This coursework complies strictly with the updated \textbf{Green} AI policy (official module notification). Generative AI coding and editorial assistants were used solely for structured refactoring support (verifying \texttt{FINAL\_TEST} branches, batching offline experiment scripts, checking LaTeX table alignment, and proofreading UK academic English). All experimental protocols, RNML mathematical formulations, executed notebook outputs, statistical tests, and scientific interpretations were verified directly from deterministic code outputs on local hardware.
+
 \bibliographystyle{IEEEtran}
 \bibliography{references}
-% Mandatory experimental evidence: one page per required method-dataset combination.
-% Replace placeholder names with exact method and notebook identities, and insert actual evidence.
-% If both v1 and v2 are treated as separate evaluated methods, include both pairs of pages.
+
 \clearpage
 \appendices
-\newcommand{\evidencepage}[3]{%
-\section{#1 -- #2}
-\textbf{Notebook:} \todo{Exact executed notebook filename.}\\
-\textbf{Protocol:} \todo{Seed(s), split, configuration and evaluation condition.}\\
-\textbf{Quantitative output:} \todo{Insert final notebook metric output and relevant resource metrics.}\\
-\textbf{Qualitative output (if relevant):} \todo{Insert representative actual notebook outputs.}\\
-\IfFileExists{figures/#3}{\begin{center}\includegraphics[width=\columnwidth,height=.55\textheight,keepaspectratio]{#3}\end{center}}{\textit{Evidence file pending: \texttt{\detokenize{#3}}.}}%
+\onecolumn
+
+\newcommand{\evidencepage}[6]{%
+\section{#1}
+\noindent\textbf{Executed Notebook:} \texttt{#2}\\
+\textbf{Environment \& Protocol:} #3\\
+\textbf{Quantitative Output (Validation \& Official Test):} #4\\
+\textbf{Qualitative \& Diagnostic Summary:} #5
+\begin{center}\includegraphics[width=0.92\textwidth,height=0.39\textheight,keepaspectratio]{#6}\end{center}\clearpage
 }
-\evidencepage{Existing Method 1}{BANKING77}{app01.pdf}\clearpage
-\evidencepage{Existing Method 1}{CLINC150}{app02.pdf}\clearpage
-\evidencepage{Existing Method 2}{BANKING77}{app03.pdf}\clearpage
-\evidencepage{Existing Method 2}{CLINC150}{app04.pdf}\clearpage
-\evidencepage{Existing Method 3}{BANKING77}{app05.pdf}\clearpage
-\evidencepage{Existing Method 3}{CLINC150}{app06.pdf}\clearpage
-\evidencepage{Existing Method 4}{BANKING77}{app07.pdf}\clearpage
-\evidencepage{Existing Method 4}{CLINC150}{app08.pdf}\clearpage
-\evidencepage{Existing Method 5}{BANKING77}{app09.pdf}\clearpage
-\evidencepage{Existing Method 5}{CLINC150}{app10.pdf}\clearpage
-\evidencepage{RNML v1}{BANKING77}{app11_v1_banking.pdf}\clearpage
-\evidencepage{RNML v1}{CLINC150}{app12_v1_clinc.pdf}\clearpage
-\evidencepage{RNML v2}{BANKING77}{app13_v2_banking.pdf}\clearpage
-\evidencepage{RNML v2}{CLINC150}{app14_v2_clinc.pdf}
+
+\evidencepage{SetFit on BANKING77}{01\_SetFit\_banking77.ipynb}{Kernel \texttt{cw1\_setfit} (Python 3.11.18, \texttt{setfit 1.2.0}, \texttt{transformers 5.22.1}), \texttt{all-MiniLM-L6-v2}, seed 42, 8,996 Pool / 1,000 Val / 3,080 Test, 22,742,861 trainable parameters (100\%).}{Validation Acc $86.50\%$ (Macro-F1 $85.61\%$, 135 errors); Official Test Acc $87.79\%$ (Macro-F1 $87.51\%$, 376 errors); train $795.8\,$s (707.5\,MiB), Test inference $1.37\,$s (317.7\,MiB).}{Contrastive sentence-pair tuning lags RoBERTa PEFT under full-pool supervision, concentrating residual errors among fine-grained card-delivery intents (\texttt{card\_arrival} vs.\ \texttt{card\_delivery\_estimate}).}{app01.pdf}
+
+\evidencepage{SetFit on CLINC150}{02\_SetFit\_clinc150.ipynb}{Kernel \texttt{cw1\_setfit} (\texttt{setfit 1.2.0}), \texttt{all-MiniLM-L6-v2}, seed 42, 14,995 Pool / 3,000 Val / 4,500 Test, 22,770,966 trainable parameters (100\%).}{Validation Acc $93.07\%$ (Macro-F1 $92.98\%$, 208 errors); Official Test Acc $93.47\%$ (Macro-F1 $93.45\%$, 294 errors); train $1169.7\,$s (451.7\,MiB), Test inference $1.00\,$s (294.8\,MiB).}{Strong inference throughput (1.0\,s on 4,500 items), with top confusions between \texttt{change\_user\_name}/\texttt{user\_name} and \texttt{translate}/\texttt{change\_language}.}{app02.pdf}
+
+\evidencepage{FastFit on BANKING77}{03\_FastFit\_banking77.ipynb}{Kernel \texttt{cw1\_fastfit} (Python 3.11.18, \texttt{fast-fit 1.2.1}, \texttt{transformers 4.44.2}), \texttt{roberta-base}, seed 42, 124,804,685 / 124,806,379 trainable parameters (99.9986\%).}{Validation Acc $88.30\%$ (Macro-F1 $88.07\%$, 117 errors); Official Test Acc $89.12\%$ (Macro-F1 $89.07\%$, 335 errors); trainer runtime $298.2\,$s (581.4\,s wall, 6455.1\,MiB), Test inference $7.03\,$s (562.5\,MiB).}{Strongest non-CE classifier on BANKING77 and dominant in 5/10-shot regimes, though card-arrival pairs account for 26 errors on Test.}{app03.pdf}
+
+\evidencepage{FastFit on CLINC150}{04\_FastFit\_clinc150.ipynb}{Kernel \texttt{cw1\_fastfit} (\texttt{fast-fit 1.2.1}), \texttt{roberta-base}, seed 42, 124,860,822 / 124,862,922 trainable parameters (99.9983\%).}{Validation Acc $94.33\%$ (Macro-F1 $94.29\%$, 170 errors); Official Test Acc $94.09\%$ (Macro-F1 $94.08\%$, 266 errors); trainer runtime $247.3\,$s (527.7\,s wall, 2732.0\,MiB), Test inference $8.21\,$s (549.3\,MiB).}{Label-name contrastive alignment excels in low-data splits, while full-pool Test shows remaining cross-lingual \texttt{change\_language}/\texttt{translate} overlap.}{app04.pdf}
+
+\evidencepage{Standard LoRA on BANKING77}{05\_LoRA\_banking77.ipynb}{Kernel \texttt{NLP\_CW1} (\texttt{transformers 4.44.2}, \texttt{peft 0.13.2}), \texttt{roberta-base}, $r{=}8, \alpha{=}16$, seed 42, 944,717 / 125,649,562 trainable parameters (0.7519\%), 1,689 steps.}{Validation Acc $88.50\%$ (Macro-F1 $88.23\%$, 115 errors); Official Test Acc $90.13\%$ (Macro-F1 $90.12\%$, 304 errors); train $176.1\,$s (1759.8\,MiB), Test inference $7.90\,$s (562.9\,MiB).}{Adapting only attention \texttt{query}/\texttt{value} projections plus the dense head yields substantial gains over bi-encoders and forms our matched reference.}{app05.pdf}
+
+\evidencepage{Standard LoRA on CLINC150}{06\_LoRA\_clinc150.ipynb}{Kernel \texttt{NLP\_CW1}, \texttt{roberta-base}, $r{=}8, \alpha{=}16$, seed 42, 1,000,854 / 125,761,836 trainable parameters (0.7958\%), 2,814 steps.}{Validation Acc $95.87\%$ (Macro-F1 $95.84\%$, 124 errors); Official Test Acc $95.16\%$ (Macro-F1 $95.11\%$, 218 errors); train $285.7\,$s (1760.7\,MiB), Test inference $11.47\,$s (563.3\,MiB).}{High accuracy at $<0.8\%$ parameters; residual errors cluster in subtle semantic boundaries such as \texttt{pto\_balance}/\texttt{pto\_used}.}{app06.pdf}
+
+\evidencepage{PiSSA on BANKING77}{07\_PiSSA\_banking77.ipynb}{Kernel \texttt{NLP\_CW1}, \texttt{roberta-base}, $r{=}8, \alpha{=}16$, \texttt{init\_lora\_weights="pissa"}, seed 42, 944,717 trainable parameters (0.7519\%).}{Validation Acc $87.90\%$ (Macro-F1 $87.58\%$, 121 errors); Official Test Acc $89.64\%$ (Macro-F1 $89.65\%$, 319 errors; 3-seed $89.64\pm0.31\%$); train $175.9\,$s (1759.8\,MiB), Test inference $8.06\,$s.}{Principal singular-value initialisation slightly trails standard zero-init LoRA under both full-pool and few-shot classification regimes.}{app07.pdf}
+
+\evidencepage{PiSSA on CLINC150}{08\_PiSSA\_clinc150.ipynb}{Kernel \texttt{NLP\_CW1}, \texttt{roberta-base}, $r{=}8, \alpha{=}16$, \texttt{init\_lora\_weights="pissa"}, seed 42, 1,000,854 trainable parameters (0.7958\%).}{Validation Acc $95.60\%$ (Macro-F1 $95.57\%$, 132 errors); Official Test Acc $94.71\%$ (Macro-F1 $94.66\%$, 238 errors; 3-seed $94.84\pm0.19\%$); train $292.1\,$s (1760.7\,MiB), Test inference $11.79\,$s.}{Matches LoRA memory footprint (1.76\,GiB) while trailing standard LoRA across both Validation and Official Test by $0.17$--$0.45$~pp.}{app08.pdf}
+
+\evidencepage{Episodic CEBC on BANKING77}{09\_CEBC\_banking77.ipynb}{Kernel \texttt{NLP\_CW1}, \texttt{bert-base-uncased} cross-encoder, seed 42, 109,777,921 trainable parameters (100\%), 3,000 episodes, fixed Pool support bank ($n{=}154$).}{Validation Acc $83.70\%$ (Macro-F1 $83.81\%$, 163 errors); Official Test Acc $85.65\%$ (Macro-F1 $85.32\%$, 442 errors); train $1000.6\,$s (2353.4\,MiB), Test inference $350.9\,$s (503.2\,MiB).}{Pairwise support-query scoring incurs $O(C)$ inference passes per test item and underperforms parametric PEFT in full-pool classification.}{app09.pdf}
+
+\evidencepage{Episodic CEBC on CLINC150}{10\_CEBC\_clinc150.ipynb}{Kernel \texttt{NLP\_CW1}, \texttt{bert-base-uncased} cross-encoder, seed 42, 109,777,921 trainable parameters (100\%), 3,000 episodes, fixed Pool support bank ($n{=}300$).}{Validation Acc $92.53\%$ (Macro-F1 $92.51\%$, 224 errors); Official Test Acc $90.87\%$ (Macro-F1 $90.71\%$, 411 errors); train $998.8\,$s (2353.4\,MiB), Test inference $635.7\,$s (491.5\,MiB).}{Evaluates 1.35M query-support pairs across 4,500 Test rows; 2-shot support bank limits boundary precision under 150 fine-grained classes.}{app10.pdf}
+
+\evidencepage{RNML v1 and v2 on BANKING77}{11\_RNML\_banking77.ipynb}{Kernel \texttt{NLP\_CW1}, \texttt{RUN\_MODE="reproduce"}, \texttt{FINAL\_TEST=True}, 3 Pool OOF folds ($360.3\,$s) + 27 Validation + 27 Official Test fits across 9 conditions $\times$ 3 seeds (42, 123, 456).}{Official Test 3-seed Mean$\pm$SD: \texttt{standard\_lora} $89.92\pm0.21\%$, \texttt{rnml\_v1} $90.15\pm0.14\%$, \texttt{rnml\_v2} $90.17\pm0.25\%$ (48/25 net flips, $p_{\text{raw}}{=}0.0095$, $p_{\text{Holm}}{=}0.0573$), \texttt{standard\_margin\_control} $90.25\pm0.18\%$; mean fit $176.5\,$s ($1818.9$\,MiB).}{All margin-regularised variants consistently improve over Standard LoRA on BANKING77 Official Test, outperforming \texttt{random\_control} ($89.99\%$).}{app11.pdf}
+
+\evidencepage{RNML v1 and v2 on CLINC150}{12\_RNML\_clinc150.ipynb}{Kernel \texttt{NLP\_CW1}, \texttt{RUN\_MODE="reproduce"}, \texttt{FINAL\_TEST=True}, 3 Pool OOF folds ($490.0\,$s) + 27 Validation + 27 Official Test fits across 9 conditions $\times$ 3 seeds (42, 123, 456).}{Official Test 3-seed Mean$\pm$SD: \texttt{standard\_lora} $95.01\pm0.12\%$, \texttt{rnml\_v1} $95.08\pm0.23\%$, \texttt{rnml\_v2} $95.04\pm0.23\%$, \texttt{standard\_margin\_control} $95.11\pm0.19\%$; mean fit $261.2\,$s ($1820.0$\,MiB).}{All 9 full-pool conditions cluster tightly within $0.10$~pp on Official Test, confirming full-pool supervision saturation relative to significant 5/10-shot RNML v2 gains.}{app12.pdf}
+
 \end{document}

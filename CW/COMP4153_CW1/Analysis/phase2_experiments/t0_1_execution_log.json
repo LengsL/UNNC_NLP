@@ -1,0 +1,548 @@
+{
+  "05_LoRA_banking77.ipynb": {
+    "status": "complete",
+    "validation_count": 1,
+    "test_count": 1,
+    "oof_count": 0
+  },
+  "06_LoRA_clinc150.ipynb": {
+    "status": "complete",
+    "elapsed_seconds": 343.73,
+    "validation_count": 1,
+    "test_count": 1,
+    "oof_count": 0,
+    "test_metrics": [
+      {
+        "method": "LoRA",
+        "seed": 42,
+        "variant": null,
+        "accuracy": 0.9515555555555556,
+        "macro_f1": 0.9511133959623961
+      }
+    ]
+  },
+  "07_PiSSA_banking77.ipynb": {
+    "status": "complete",
+    "elapsed_seconds": 228.07,
+    "validation_count": 1,
+    "test_count": 1,
+    "oof_count": 0,
+    "test_metrics": [
+      {
+        "method": "PiSSA",
+        "seed": 42,
+        "variant": null,
+        "accuracy": 0.8964285714285715,
+        "macro_f1": 0.8964819773277974
+      }
+    ]
+  },
+  "08_PiSSA_clinc150.ipynb": {
+    "status": "complete",
+    "elapsed_seconds": 355.23,
+    "validation_count": 1,
+    "test_count": 1,
+    "oof_count": 0,
+    "test_metrics": [
+      {
+        "method": "PiSSA",
+        "seed": 42,
+        "variant": null,
+        "accuracy": 0.9471111111111111,
+        "macro_f1": 0.946582762115265
+      }
+    ]
+  },
+  "01_SetFit_banking77.ipynb": {
+    "status": "complete",
+    "elapsed_seconds": 840.26,
+    "validation_count": 1,
+    "test_count": 1,
+    "oof_count": 0,
+    "test_metrics": [
+      {
+        "method": "SetFit",
+        "seed": 42,
+        "variant": null,
+        "accuracy": 0.8779220779220779,
+        "macro_f1": 0.8750513849576101
+      }
+    ]
+  },
+  "02_SetFit_clinc150.ipynb": {
+    "status": "complete",
+    "elapsed_seconds": 1218.77,
+    "validation_count": 1,
+    "test_count": 1,
+    "oof_count": 0,
+    "test_metrics": [
+      {
+        "method": "SetFit",
+        "seed": 42,
+        "variant": null,
+        "accuracy": 0.9346666666666666,
+        "macro_f1": 0.93446720221475
+      }
+    ]
+  },
+  "03_FastFit_banking77.ipynb": {
+    "status": "complete",
+    "elapsed_seconds": 581.37,
+    "validation_count": 1,
+    "test_count": 1,
+    "oof_count": 0,
+    "test_metrics": [
+      {
+        "method": "FastFit",
+        "seed": 42,
+        "variant": null,
+        "accuracy": 0.8912337662337663,
+        "macro_f1": 0.8906989233128477
+      }
+    ]
+  },
+  "04_FastFit_clinc150.ipynb": {
+    "status": "complete",
+    "elapsed_seconds": 527.7,
+    "validation_count": 1,
+    "test_count": 1,
+    "oof_count": 0,
+    "test_metrics": [
+      {
+        "method": "FastFit",
+        "seed": 42,
+        "variant": null,
+        "accuracy": 0.9408888888888889,
+        "macro_f1": 0.940807949605116
+      }
+    ]
+  },
+  "11_RNML_banking77.ipynb": {
+    "status": "complete",
+    "elapsed_seconds": 5469.21,
+    "validation_count": 54,
+    "test_count": 27,
+    "oof_count": 6,
+    "test_metrics": [
+      {
+        "method": "LoRA",
+        "seed": 42,
+        "variant": "standard_lora",
+        "accuracy": 0.9012987012987013,
+        "macro_f1": 0.9011986633656813
+      },
+      {
+        "method": "Standard Margin",
+        "seed": 42,
+        "variant": "standard_margin_control",
+        "accuracy": 0.9042207792207793,
+        "macro_f1": 0.9040818010614655
+      },
+      {
+        "method": "RNML",
+        "seed": 42,
+        "variant": "rnml_v1",
+        "accuracy": 0.9025974025974026,
+        "macro_f1": 0.9024853553846555
+      },
+      {
+        "method": "RNML-Fixed",
+        "seed": 42,
+        "variant": "component_ablation",
+        "accuracy": 0.9038961038961039,
+        "macro_f1": 0.9037653089099552
+      },
+      {
+        "method": "RNML-Fixed-Matched",
+        "seed": 42,
+        "variant": "component_ablation_matched",
+        "accuracy": 0.9025974025974026,
+        "macro_f1": 0.9025313732571295
+      },
+      {
+        "method": "RNML-Random",
+        "seed": 42,
+        "variant": "random_control",
+        "accuracy": 0.8996753246753246,
+        "macro_f1": 0.8995517970115899
+      },
+      {
+        "method": "Task Margin Only",
+        "seed": 42,
+        "variant": "task_margin_only",
+        "accuracy": 0.9035714285714286,
+        "macro_f1": 0.9035099025883198
+      },
+      {
+        "method": "TF-IDF + Prototype",
+        "seed": 42,
+        "variant": "tfidf_prototype",
+        "accuracy": 0.9012987012987013,
+        "macro_f1": 0.9011879880338158
+      },
+      {
+        "method": "RNML v2",
+        "seed": 42,
+        "variant": "rnml_v2",
+        "accuracy": 0.9038961038961039,
+        "macro_f1": 0.9037755533184949
+      },
+      {
+        "method": "LoRA",
+        "seed": 42,
+        "variant": "standard_lora",
+        "accuracy": 0.8993506493506493,
+        "macro_f1": 0.8992252359891202
+      },
+      {
+        "method": "Standard Margin",
+        "seed": 42,
+        "variant": "standard_margin_control",
+        "accuracy": 0.9025974025974026,
+        "macro_f1": 0.9025332595722139
+      },
+      {
+        "method": "RNML",
+        "seed": 42,
+        "variant": "rnml_v1",
+        "accuracy": 0.9019480519480519,
+        "macro_f1": 0.9016774891716641
+      },
+      {
+        "method": "RNML-Fixed",
+        "seed": 42,
+        "variant": "component_ablation",
+        "accuracy": 0.9022727272727272,
+        "macro_f1": 0.9021935195211913
+      },
+      {
+        "method": "RNML-Fixed-Matched",
+        "seed": 42,
+        "variant": "component_ablation_matched",
+        "accuracy": 0.900974025974026,
+        "macro_f1": 0.900796468407524
+      },
+      {
+        "method": "RNML-Random",
+        "seed": 42,
+        "variant": "random_control",
+        "accuracy": 0.8993506493506493,
+        "macro_f1": 0.8991995141193203
+      },
+      {
+        "method": "Task Margin Only",
+        "seed": 42,
+        "variant": "task_margin_only",
+        "accuracy": 0.9035714285714286,
+        "macro_f1": 0.9035329460930621
+      },
+      {
+        "method": "TF-IDF + Prototype",
+        "seed": 42,
+        "variant": "tfidf_prototype",
+        "accuracy": 0.8993506493506493,
+        "macro_f1": 0.89914028987286
+      },
+      {
+        "method": "RNML v2",
+        "seed": 42,
+        "variant": "rnml_v2",
+        "accuracy": 0.9022727272727272,
+        "macro_f1": 0.9020835262624473
+      },
+      {
+        "method": "LoRA",
+        "seed": 42,
+        "variant": "standard_lora",
+        "accuracy": 0.897077922077922,
+        "macro_f1": 0.8968837000875849
+      },
+      {
+        "method": "Standard Margin",
+        "seed": 42,
+        "variant": "standard_margin_control",
+        "accuracy": 0.9006493506493507,
+        "macro_f1": 0.9005610328994158
+      },
+      {
+        "method": "RNML",
+        "seed": 42,
+        "variant": "rnml_v1",
+        "accuracy": 0.9,
+        "macro_f1": 0.8998310453181214
+      },
+      {
+        "method": "RNML-Fixed",
+        "seed": 42,
+        "variant": "component_ablation",
+        "accuracy": 0.8987012987012987,
+        "macro_f1": 0.8987463865790237
+      },
+      {
+        "method": "RNML-Fixed-Matched",
+        "seed": 42,
+        "variant": "component_ablation_matched",
+        "accuracy": 0.8990259740259741,
+        "macro_f1": 0.898812638535904
+      },
+      {
+        "method": "RNML-Random",
+        "seed": 42,
+        "variant": "random_control",
+        "accuracy": 0.9006493506493507,
+        "macro_f1": 0.9004416856374514
+      },
+      {
+        "method": "Task Margin Only",
+        "seed": 42,
+        "variant": "task_margin_only",
+        "accuracy": 0.8990259740259741,
+        "macro_f1": 0.8989568087273114
+      },
+      {
+        "method": "TF-IDF + Prototype",
+        "seed": 42,
+        "variant": "tfidf_prototype",
+        "accuracy": 0.9006493506493507,
+        "macro_f1": 0.9004204192855243
+      },
+      {
+        "method": "RNML v2",
+        "seed": 42,
+        "variant": "rnml_v2",
+        "accuracy": 0.8990259740259741,
+        "macro_f1": 0.8989485145539928
+      }
+    ]
+  },
+  "12_RNML_clinc150.ipynb": {
+    "status": "complete",
+    "elapsed_seconds": 7675.26,
+    "validation_count": 54,
+    "test_count": 27,
+    "oof_count": 6,
+    "test_metrics": [
+      {
+        "method": "LoRA",
+        "seed": 42,
+        "variant": "standard_lora",
+        "accuracy": 0.9515555555555556,
+        "macro_f1": 0.9511133959623961
+      },
+      {
+        "method": "Standard Margin",
+        "seed": 42,
+        "variant": "standard_margin_control",
+        "accuracy": 0.9533333333333334,
+        "macro_f1": 0.9529232231279718
+      },
+      {
+        "method": "RNML",
+        "seed": 42,
+        "variant": "rnml_v1",
+        "accuracy": 0.9533333333333334,
+        "macro_f1": 0.9528895468655232
+      },
+      {
+        "method": "RNML-Fixed",
+        "seed": 42,
+        "variant": "component_ablation",
+        "accuracy": 0.9531111111111111,
+        "macro_f1": 0.952708699193178
+      },
+      {
+        "method": "RNML-Fixed-Matched",
+        "seed": 42,
+        "variant": "component_ablation_matched",
+        "accuracy": 0.9528888888888889,
+        "macro_f1": 0.952473464806341
+      },
+      {
+        "method": "RNML-Random",
+        "seed": 42,
+        "variant": "random_control",
+        "accuracy": 0.9528888888888889,
+        "macro_f1": 0.9524454335340002
+      },
+      {
+        "method": "Task Margin Only",
+        "seed": 42,
+        "variant": "task_margin_only",
+        "accuracy": 0.9524444444444444,
+        "macro_f1": 0.9519910756902243
+      },
+      {
+        "method": "TF-IDF + Prototype",
+        "seed": 42,
+        "variant": "tfidf_prototype",
+        "accuracy": 0.9533333333333334,
+        "macro_f1": 0.9528895468655232
+      },
+      {
+        "method": "RNML v2",
+        "seed": 42,
+        "variant": "rnml_v2",
+        "accuracy": 0.9526666666666667,
+        "macro_f1": 0.9522027214978508
+      },
+      {
+        "method": "LoRA",
+        "seed": 42,
+        "variant": "standard_lora",
+        "accuracy": 0.9493333333333334,
+        "macro_f1": 0.9489676458622918
+      },
+      {
+        "method": "Standard Margin",
+        "seed": 42,
+        "variant": "standard_margin_control",
+        "accuracy": 0.9497777777777778,
+        "macro_f1": 0.9494011404859831
+      },
+      {
+        "method": "RNML",
+        "seed": 42,
+        "variant": "rnml_v1",
+        "accuracy": 0.9488888888888889,
+        "macro_f1": 0.9484187889770681
+      },
+      {
+        "method": "RNML-Fixed",
+        "seed": 42,
+        "variant": "component_ablation",
+        "accuracy": 0.9495555555555556,
+        "macro_f1": 0.9491425564218976
+      },
+      {
+        "method": "RNML-Fixed-Matched",
+        "seed": 42,
+        "variant": "component_ablation_matched",
+        "accuracy": 0.9495555555555556,
+        "macro_f1": 0.9491493974529092
+      },
+      {
+        "method": "RNML-Random",
+        "seed": 42,
+        "variant": "random_control",
+        "accuracy": 0.9495555555555556,
+        "macro_f1": 0.9490777848354405
+      },
+      {
+        "method": "Task Margin Only",
+        "seed": 42,
+        "variant": "task_margin_only",
+        "accuracy": 0.948,
+        "macro_f1": 0.9475880814713501
+      },
+      {
+        "method": "TF-IDF + Prototype",
+        "seed": 42,
+        "variant": "tfidf_prototype",
+        "accuracy": 0.9491111111111111,
+        "macro_f1": 0.9486487293926155
+      },
+      {
+        "method": "RNML v2",
+        "seed": 42,
+        "variant": "rnml_v2",
+        "accuracy": 0.948,
+        "macro_f1": 0.9475880814713501
+      },
+      {
+        "method": "LoRA",
+        "seed": 42,
+        "variant": "standard_lora",
+        "accuracy": 0.9495555555555556,
+        "macro_f1": 0.9491080222258339
+      },
+      {
+        "method": "Standard Margin",
+        "seed": 42,
+        "variant": "standard_margin_control",
+        "accuracy": 0.9502222222222222,
+        "macro_f1": 0.9498927863938366
+      },
+      {
+        "method": "RNML",
+        "seed": 42,
+        "variant": "rnml_v1",
+        "accuracy": 0.9502222222222222,
+        "macro_f1": 0.9498787261091453
+      },
+      {
+        "method": "RNML-Fixed",
+        "seed": 42,
+        "variant": "component_ablation",
+        "accuracy": 0.9502222222222222,
+        "macro_f1": 0.9498843247434797
+      },
+      {
+        "method": "RNML-Fixed-Matched",
+        "seed": 42,
+        "variant": "component_ablation_matched",
+        "accuracy": 0.9504444444444444,
+        "macro_f1": 0.9501063233680914
+      },
+      {
+        "method": "RNML-Random",
+        "seed": 42,
+        "variant": "random_control",
+        "accuracy": 0.9504444444444444,
+        "macro_f1": 0.9500845232983695
+      },
+      {
+        "method": "Task Margin Only",
+        "seed": 42,
+        "variant": "task_margin_only",
+        "accuracy": 0.9506666666666667,
+        "macro_f1": 0.9502859138106665
+      },
+      {
+        "method": "TF-IDF + Prototype",
+        "seed": 42,
+        "variant": "tfidf_prototype",
+        "accuracy": 0.9502222222222222,
+        "macro_f1": 0.9498787261091453
+      },
+      {
+        "method": "RNML v2",
+        "seed": 42,
+        "variant": "rnml_v2",
+        "accuracy": 0.9504444444444444,
+        "macro_f1": 0.950067272830147
+      }
+    ]
+  },
+  "09_CEBC_banking77.ipynb": {
+    "status": "complete",
+    "elapsed_seconds": 1511.96,
+    "validation_count": 1,
+    "test_count": 1,
+    "oof_count": 0,
+    "test_metrics": [
+      {
+        "method": "CEBC",
+        "seed": 42,
+        "variant": null,
+        "accuracy": 0.8564935064935065,
+        "macro_f1": 0.8531525586375663
+      }
+    ]
+  },
+  "10_CEBC_clinc150.ipynb": {
+    "status": "complete",
+    "elapsed_seconds": 2089.84,
+    "validation_count": 1,
+    "test_count": 1,
+    "oof_count": 0,
+    "test_metrics": [
+      {
+        "method": "CEBC",
+        "seed": 42,
+        "variant": null,
+        "accuracy": 0.9086666666666666,
+        "macro_f1": 0.9071332314721121
+      }
+    ]
+  }
+}

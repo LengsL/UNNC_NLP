@@ -1,0 +1,51 @@
+{
+  "gpu": "NVIDIA GeForce RTX 4070",
+  "versions": {
+    "torch": "2.14.1+cu126",
+    "setfit": "1.2.0",
+    "sentence-transformers": "6.2.0",
+    "transformers": "5.22.1",
+    "datasets": "5.1.0",
+    "scikit-learn": "1.9.1"
+  },
+  "results": {
+    "banking77": {
+      "dataset": "banking77",
+      "split": "validation",
+      "seed": 42,
+      "train_size": 8996,
+      "val_size": 1000,
+      "accuracy": 0.865,
+      "macro_f1": 0.856068683116608,
+      "hist_accuracy": 0.865,
+      "hist_macro_f1": 0.856228,
+      "delta_acc_pp": 0.0,
+      "delta_f1_pp": -0.015931688339199113,
+      "trainable_parameters": 22742861,
+      "total_parameters": 22742861,
+      "train_seconds": 228.32480619999842,
+      "prediction_seconds": 0.20996780000132276,
+      "train_peak_allocated_mib": 711.35498046875,
+      "prediction_peak_allocated_mib": 318.431640625
+    },
+    "clinc150": {
+      "dataset": "clinc150",
+      "split": "validation",
+      "seed": 42,
+      "train_size": 14995,
+      "val_size": 3000,
+      "accuracy": 0.9306666666666666,
+      "macro_f1": 0.9297949874600109,
+      "hist_accuracy": 0.9287,
+      "hist_macro_f1": 0.928094,
+      "delta_acc_pp": 0.1966666666666672,
+      "delta_f1_pp": 0.17009874600109054,
+      "trainable_parameters": 22770966,
+      "total_parameters": 22770966,
+      "train_seconds": 438.76803110000037,
+      "prediction_seconds": 0.5112408999993932,
+      "train_peak_allocated_mib": 453.6884765625,
+      "prediction_peak_allocated_mib": 295.6474609375
+    }
+  }
+}
