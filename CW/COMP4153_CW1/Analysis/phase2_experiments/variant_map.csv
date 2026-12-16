@@ -1,0 +1,10 @@
+internal_id,paper_name,legacy_paper_name,graph_source,margin_schedule,empty_row_mask,prototype_module,lambda_m,lambda_p,description
+standard_lora,LoRA,Standard LoRA,none,none,N/A,none,0.0,0.0,"Cross-entropy LoRA baseline (r=8, alpha=16 on Q/V)"
+standard_margin_control,Std. Margin,Standard Margin (ctrl),all_negative_classes,fixed_1.0_top1_dynamic,N/A,none,0.1,0.0,"CE + generic top-1 hard-negative logit margin (delta=1.0, graph-free)"
+rnml_v1,RNML-L,RNML v1,pool_tfidf_top5,"ranked_(1.00,0.85,0.70,0.55,0.40)",all_valid,none,0.1,0.0,"Lexical (1,2)-gram TF-IDF top-5 neighbour graph + ranked margin"
+rnml_v2,RNML,RNML v2,pool_3fold_oof_task_top5,"ranked_(1.00,0.85,0.70,0.55,0.40)",explicit_empty_row_mask,masked_mean_ema_conf0.80_m0.95_w1ep,0.1,0.01,Full RNML: Pool 3-fold OOF task graph + masked ranked margin + confidence-gated EMA prototypes
+task_margin_only,RNML-T,Task Margin Only,pool_3fold_oof_task_top5,"ranked_(1.00,0.85,0.70,0.55,0.40)",explicit_empty_row_mask,none,0.1,0.0,Task-graph masked ranked margin without EMA prototype attraction
+tfidf_prototype,RNML-L+P,TF-IDF + Prototype,pool_tfidf_top5,"ranked_(1.00,0.85,0.70,0.55,0.40)",all_valid,masked_mean_ema_conf0.80_m0.95_w1ep,0.1,0.01,Lexical TF-IDF top-5 graph + ranked margin + confidence-gated EMA prototypes
+component_ablation,Fixed-1.0,RNML Fixed 1.0 / RNML-Fixed,pool_tfidf_top5,"fixed_(1.0,1.0,1.0,1.0,1.0)",all_valid,none,0.1,0.0,Lexical TF-IDF top-5 graph + uniform fixed margin 1.0 (unmatched mean)
+component_ablation_matched,Fixed-0.7,RNML Fixed 0.7 / Fixed-Match,pool_tfidf_top5,"fixed_(0.7,0.7,0.7,0.7,0.7)",all_valid,none,0.1,0.0,Lexical TF-IDF top-5 graph + uniform fixed margin 0.7 (matched to ranked mean 0.7)
+random_control,Random,RNML-Random,random_top5_non_self,"ranked_(1.00,0.85,0.70,0.55,0.40)",all_valid,none,0.1,0.0,Random non-self top-5 neighbour graph + ranked margin control

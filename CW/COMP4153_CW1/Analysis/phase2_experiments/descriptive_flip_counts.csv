@@ -1,0 +1,59 @@
+regime,dataset,split,ref_name,cand_name,sum_corrections_3seed,sum_regressions_3seed,net_flips_3seed,note
+Full-Pool Official Test,banking77,test,LoRA,Std. Margin,76,46,30,descriptive_only_not_independent_test
+Full-Pool Official Test,banking77,test,LoRA,RNML-T,49,23,26,descriptive_only_not_independent_test
+Full-Pool Official Test,banking77,test,LoRA,RNML-L,68,47,21,descriptive_only_not_independent_test
+Full-Pool Official Test,banking77,test,LoRA,RNML,48,25,23,descriptive_only_not_independent_test
+Full-Pool Official Test,banking77,test,LoRA,RNML-L+P,60,49,11,descriptive_only_not_independent_test
+Full-Pool Official Test,banking77,test,LoRA,Fixed-1.0,73,51,22,descriptive_only_not_independent_test
+Full-Pool Official Test,banking77,test,LoRA,Fixed-0.7,60,45,15,descriptive_only_not_independent_test
+Full-Pool Official Test,banking77,test,LoRA,Random,50,44,6,descriptive_only_not_independent_test
+Full-Pool Official Test,banking77,test,LoRA,PiSSA (FP16),106,132,-26,descriptive_only_not_independent_test
+Full-Pool Official Test,banking77,test,LoRA,Full-FT (FP16),296,150,146,descriptive_only_not_independent_test
+Full-Pool Official Test,clinc150,test,LoRA,Std. Margin,38,25,13,descriptive_only_not_independent_test
+Full-Pool Official Test,clinc150,test,LoRA,RNML-T,25,22,3,descriptive_only_not_independent_test
+Full-Pool Official Test,clinc150,test,LoRA,RNML-L,28,19,9,descriptive_only_not_independent_test
+Full-Pool Official Test,clinc150,test,LoRA,RNML,25,22,3,descriptive_only_not_independent_test
+Full-Pool Official Test,clinc150,test,LoRA,RNML-L+P,28,18,10,descriptive_only_not_independent_test
+Full-Pool Official Test,clinc150,test,LoRA,Fixed-1.0,29,18,11,descriptive_only_not_independent_test
+Full-Pool Official Test,clinc150,test,LoRA,Fixed-0.7,25,14,11,descriptive_only_not_independent_test
+Full-Pool Official Test,clinc150,test,LoRA,Random,28,17,11,descriptive_only_not_independent_test
+Full-Pool Official Test,clinc150,test,LoRA,PiSSA (FP16),97,120,-23,descriptive_only_not_independent_test
+Full-Pool Official Test,clinc150,test,LoRA,Full-FT (FP16),274,127,147,descriptive_only_not_independent_test
+5-Shot Validation,banking77,validation,LoRA (s42 NB),FastFit,403,132,271,descriptive_only_not_independent_test
+5-Shot Validation,banking77,validation,LoRA (s42 NB),SetFit,327,218,109,descriptive_only_not_independent_test
+5-Shot Validation,banking77,validation,LoRA (s42 NB),PiSSA,90,154,-64,descriptive_only_not_independent_test
+5-Shot Validation,banking77,validation,LoRA (s42 NB),RNML-L,53,51,2,descriptive_only_not_independent_test
+5-Shot Validation,banking77,validation,LoRA (s42 NB),RNML,62,53,9,descriptive_only_not_independent_test
+10-Shot Validation,banking77,validation,LoRA (s42 NB),FastFit,265,119,146,descriptive_only_not_independent_test
+10-Shot Validation,banking77,validation,LoRA (s42 NB),SetFit,232,190,42,descriptive_only_not_independent_test
+10-Shot Validation,banking77,validation,LoRA (s42 NB),PiSSA,75,103,-28,descriptive_only_not_independent_test
+10-Shot Validation,banking77,validation,LoRA (s42 NB),RNML-L,31,32,-1,descriptive_only_not_independent_test
+10-Shot Validation,banking77,validation,LoRA (s42 NB),RNML,41,34,7,descriptive_only_not_independent_test
+5-Shot Validation,clinc150,validation,LoRA (s42 NB),FastFit,853,325,528,descriptive_only_not_independent_test
+5-Shot Validation,clinc150,validation,LoRA (s42 NB),SetFit,689,550,139,descriptive_only_not_independent_test
+5-Shot Validation,clinc150,validation,LoRA (s42 NB),PiSSA,196,232,-36,descriptive_only_not_independent_test
+5-Shot Validation,clinc150,validation,LoRA (s42 NB),RNML-L,104,52,52,descriptive_only_not_independent_test
+5-Shot Validation,clinc150,validation,LoRA (s42 NB),RNML,139,53,86,descriptive_only_not_independent_test
+10-Shot Validation,clinc150,validation,LoRA (s42 NB),FastFit,614,268,346,descriptive_only_not_independent_test
+10-Shot Validation,clinc150,validation,LoRA (s42 NB),SetFit,473,542,-69,descriptive_only_not_independent_test
+10-Shot Validation,clinc150,validation,LoRA (s42 NB),PiSSA,140,218,-78,descriptive_only_not_independent_test
+10-Shot Validation,clinc150,validation,LoRA (s42 NB),RNML-L,76,38,38,descriptive_only_not_independent_test
+10-Shot Validation,clinc150,validation,LoRA (s42 NB),RNML,89,32,57,descriptive_only_not_independent_test
+BERT-base 3-Ep Official Test,banking77,test,LoRA,RNML-L,732,794,-62,descriptive_only_not_independent_test
+BERT-base 3-Ep Official Test,banking77,test,LoRA,RNML,1124,927,197,descriptive_only_not_independent_test
+BERT-base 3-Ep Official Test,clinc150,test,LoRA,RNML-L,864,854,10,descriptive_only_not_independent_test
+BERT-base 3-Ep Official Test,clinc150,test,LoRA,RNML,916,772,144,descriptive_only_not_independent_test
+BERT-base 6-Ep+Pooler Official Test,banking77,test,LoRA,RNML-L,51,50,1,descriptive_only_not_independent_test
+BERT-base 6-Ep+Pooler Official Test,banking77,test,LoRA,RNML,47,42,5,descriptive_only_not_independent_test
+BERT-base 6-Ep+Pooler Official Test,clinc150,test,LoRA,RNML-L,51,54,-3,descriptive_only_not_independent_test
+BERT-base 6-Ep+Pooler Official Test,clinc150,test,LoRA,RNML,44,49,-5,descriptive_only_not_independent_test
+Full-Pool Official Test (Direct Mechanism),banking77,test,Std. Margin,RNML-T,50,54,-4,descriptive_only_not_independent_test
+Full-Pool Official Test (Direct Mechanism),banking77,test,RNML-T,RNML,8,11,-3,descriptive_only_not_independent_test
+Full-Pool Official Test (Direct Mechanism),banking77,test,RNML-L,RNML-T,47,42,5,descriptive_only_not_independent_test
+Full-Pool Official Test (Direct Mechanism),banking77,test,RNML-L+P,RNML,49,37,12,descriptive_only_not_independent_test
+Full-Pool Official Test (Direct Mechanism),banking77,test,Fixed-0.7,RNML-L,46,40,6,descriptive_only_not_independent_test
+Full-Pool Official Test (Direct Mechanism),clinc150,test,Std. Margin,RNML-T,32,42,-10,descriptive_only_not_independent_test
+Full-Pool Official Test (Direct Mechanism),clinc150,test,RNML-T,RNML,1,1,0,descriptive_only_not_independent_test
+Full-Pool Official Test (Direct Mechanism),clinc150,test,RNML-L,RNML-T,20,26,-6,descriptive_only_not_independent_test
+Full-Pool Official Test (Direct Mechanism),clinc150,test,RNML-L+P,RNML,20,27,-7,descriptive_only_not_independent_test
+Full-Pool Official Test (Direct Mechanism),clinc150,test,Fixed-0.7,RNML-L,16,18,-2,descriptive_only_not_independent_test

@@ -1,12 +1,27 @@
-# Core environment (NLP_CW1) for Notebooks 05-12 and Analysis scripts.
-# Tested on Python 3.11.18, NVIDIA GeForce RTX 4070 (12 GB), CUDA 12.6.
-# Install CUDA-enabled PyTorch from the official PyTorch index matching your CUDA driver:
+# Unified Conda Environment Dependency Specification (NLP_CW1)
+# Recommended Python: 3.11 (tested on Python 3.11.18, NVIDIA GeForce RTX 4070 12 GB, CUDA 12.6)
+#
+# Suggested Conda setup (install PyTorch CUDA build matching your driver first):
+#   conda create -n NLP_CW1 python=3.11 -y
+#   conda activate NLP_CW1
 #   pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu126
+#   pip install -r CW/COMP4153_CW1/requirements.txt
+#   python -m ipykernel install --user --name NLP_CW1 --display-name "NLP_CW1"
+#
+# Note on SetFit / FastFit compatibility in a single Conda environment:
+#   Pinning sentence-transformers<4.0.0 keeps transformers==4.44.2 compatible with
+#   setfit==1.2.0, fast-fit==1.2.1, and peft==0.13.2 in the same NLP_CW1 kernel.
+#   (Original executed notebooks 01-02 ran under setfit==1.2.0 / transformers==5.22.1;
+#   03-04 ran under fast-fit==1.2.1 / transformers==4.44.2.)
+
 transformers==4.44.2
 peft==0.13.2
 datasets==2.21.0
-accelerate==1.15.0
+accelerate==0.34.2
 huggingface-hub==0.36.2
+sentence-transformers>=3.0.0,<4.0.0
+setfit==1.2.0
+fast-fit==1.2.1
 scikit-learn==1.7.2
 scipy==1.15.3
 pandas>=2.2.0
@@ -15,9 +30,3 @@ matplotlib>=3.9.0
 nbformat>=5.10.0
 ipykernel>=6.29.0
 jupyterlab>=4.2.0
-
-# Separate isolated virtual environments required due to upstream transformers version conflicts:
-#   1) cw1_setfit (Notebooks 01-02):
-#      setfit==1.2.0 sentence-transformers==6.2.0 transformers==5.22.1 datasets==5.1.0 huggingface-hub==2.4.0 scikit-learn==1.9.1
-#   2) cw1_fastfit (Notebooks 03-04):
-#      fast-fit==1.2.1 transformers==4.44.2 datasets==2.21.0 accelerate==0.34.2

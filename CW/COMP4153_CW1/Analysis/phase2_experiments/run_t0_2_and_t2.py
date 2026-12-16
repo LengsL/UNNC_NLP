@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import gc
 import hashlib
 import json
@@ -228,7 +229,8 @@ def compute_geometry_metrics(pool_emb: np.ndarray, pool_y: np.ndarray,
 
 
 def run_fit(dataset_name: str, method_key: str, seed: int, collect_t2: bool,
-            pool, val, test, oos_test, train_y, val_y, test_y, graphs, tokenizer, n_classes: int):
+            pool, val, test, oos_test, train_y, val_y, test_y, graphs, tokenizer, n_classes: int,
+            peft_fp16: bool = True):
     device = torch.device("cuda:0")
     reset_seeds(seed)
     base = AutoModelForSequenceClassification.from_pretrained(BACKBONE, num_labels=n_classes)
@@ -248,14 +250,16 @@ def run_fit(dataset_name: str, method_key: str, seed: int, collect_t2: bool,
             bias="none", init_lora_weights="pissa",
         )
         model = get_peft_model(base, lora_cfg).to(device)
-        lr, wr, wd, fp16_flag = 2e-4, 0.06, 0.0, False
+        lr, wr, wd, fp16_flag = 2e-4, 0.06, 0.0, peft_fp16
     else:
         lora_cfg = LoraConfig(
             task_type=TaskType.SEQ_CLS, r=8, lora_alpha=16, lora_dropout=0.05,
             target_modules=["query", "value"], bias="none",
         )
         model = get_peft_model(base, lora_cfg).to(device)
-        lr, wr, wd, fp16_flag = 2e-4, 0.06, 0.0, False
+        # Frozen t0_2_t2_results.json runs executed with fp16=True (84-89 s B77 / 144-175 s C150, ~1530-1593 MiB);
+        # pass --no-fp16 only if explicitly matching FP32 notebook runs.
+        lr, wr, wd, fp16_flag = 2e-4, 0.06, 0.0, peft_fp16
 
     total_params = sum(p.numel() for p in model.parameters())
     trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
@@ -438,6 +442,13 @@ def load_reproduced_oof(dataset_name: str, pool, train_y: np.ndarray):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="T0-2 + T2-1 + T2-2 runner (frozen artifact matched FP16).")
+    parser.add_argument("--fp16", dest="peft_fp16", action="store_true", default=True,
+                        help="Run PEFT models in FP16 to reproduce frozen t0_2_t2_results.json (default).")
+    parser.add_argument("--no-fp16", dest="peft_fp16", action="store_false",
+                        help="Run PEFT models in FP32.")
+    cli_args = parser.parse_args()
+
     assert torch.cuda.is_available(), "CUDA required"
     tokenizer = AutoTokenizer.from_pretrained(BACKBONE)
     data = json.loads(RESULTS_PATH.read_text(encoding="utf-8")) if RESULTS_PATH.exists() else {"runs": {}}
@@ -479,6 +490,7 @@ def main():
             res = run_fit(
                 ds, method_key, seed, collect_t2,
                 pool, val, test, oos_test, train_y, val_y, test_y, graphs, tokenizer, n_classes,
+                peft_fp16=cli_args.peft_fp16,
             )
             data["runs"][rkey] = res
             save_json(data)
