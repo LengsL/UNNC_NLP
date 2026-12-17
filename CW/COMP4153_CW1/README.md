@@ -26,33 +26,38 @@ CW/
 │   │   ├── 08_PiSSA_clinc150.ipynb            # Appendix H — PiSSA on CLINC150
 │   │   ├── 09_CEBC_banking77.ipynb            # Appendix I — Episodic CEBC on BANKING77
 │   │   ├── 10_CEBC_clinc150.ipynb             # Appendix J — Episodic CEBC on CLINC150
-│   │   ├── 11_RNML_banking77.ipynb            # Appendix K — RNML 9-Condition Ablation (BANKING77)
-│   │   └── 12_RNML_clinc150.ipynb             # Appendix L — RNML 9-Condition Ablation (CLINC150)
+│   │   ├── 11_RNML_banking77.ipynb            # Appendix K — RNML 9-Condition Ablation (BANKING77, 47.38 MB)
+│   │   └── 12_RNML_clinc150.ipynb             # Appendix L — RNML 9-Condition Ablation (CLINC150, 88.80 MB)
 │   └── Analysis/
-│       ├── phase1_experiments/                # 5/10-shot Val sweeps, mechanism ablation, 130-item manual audit
+│       ├── phase1_experiments/                # 5/10-shot Val sweeps, mechanism sweep, 130-item manual audit
 │       └── phase2_experiments/                # Full-FT/PiSSA FP16, BERT-base controls, stats CSVs, figure & audit scripts
-└── RNML_IEEE_Outline/RNML_IEEE_Outline/
-    ├── main.tex                               # IEEEtran conference A4 source (<=8p body + Refs + 12p Appendices A–L)
-    ├── references.bib                         # Verified BibTeX bibliography
-    ├── main.pdf                               # Compiled 20-page PDF
-    └── figures/                               # Vector PDFs (fig01–fig03, app01–app12)
+└── RNML_IEEE_Outline/
+    ├── RNML_IEEE_Outline.zip                  # LaTeX paper source archive (main.tex, .bib, figures/, variant_map.csv)
+    └── RNML_IEEE_Outline/
+        ├── main.tex                           # IEEEtran conference A4 source (<=8p body + Refs + 12p Appendices A–L)
+        ├── references.bib                     # Verified BibTeX bibliography
+        ├── main.pdf                           # Compiled 21-page PDF (8p body incl. AI Decl + Refs + 12p Appendices)
+        └── figures/                           # Vector PDFs (fig01–fig03, app01–app12)
 ```
+
+> **Deliverable Distinction (Coursework Issue Sheet):** `CW/RNML_IEEE_Outline/RNML_IEEE_Outline.zip` (`0.93 MB`) packages the **LaTeX paper sources** for building `main.pdf`. The **12-Notebook Moodle Source Code Archive** (`SenhaoChen_20906205_source.zip`, `~37.80 MB`) contains strictly the 12 executed `.ipynb` files (omitting `.py`, `README`, `requirements.txt`, datasets, and checkpoints) and is distributed via the pinned GitHub Release (`comp4153-cw1-submission-v1`) rather than committed to Git.
 
 ---
 
-## 2. Unified Conda Environment & Dependency Specification
+## 2. Environment Configurations: Historical vs. Unified vs. Isolated
 
-All 14 notebooks (`notebooks/01–12` and `Analysis/*.ipynb`) use a single unified Jupyter kernel name: **`NLP_CW1`**.
+All 14 notebooks (`notebooks/01–12` and `Analysis/*.ipynb`) carry the unified Jupyter kernel metadata **`NLP_CW1`**.
 
-### Core Tools & Pinned Versions
-- **Environment Manager:** Conda (`python=3.11`; tested on Python `3.11.18`, Windows 11, CUDA `12.6`, NVIDIA GeForce RTX 4070 12 GB, `torch==2.14.1+cu126`).
-- **Core Libraries (see `CW/COMP4153_CW1/requirements.txt`):**
-  - `transformers==4.44.2`, `peft==0.13.2`, `datasets==2.21.0`, `accelerate==0.34.2`, `huggingface-hub==0.36.2`
-  - `setfit==1.2.0` with `sentence-transformers>=3.0.0,<4.0.0` (keeps `transformers==4.44.2` compatible)
-  - `fast-fit==1.2.1`
-  - `scikit-learn==1.7.2`, `scipy==1.15.3`, `pandas>=2.2.0`, `numpy>=1.26.0`, `matplotlib>=3.9.0`, `nbformat>=5.10.0`, `ipykernel>=6.29.0`, `jupyterlab>=4.2.0`
-
-> **Historical Execution Note:** Notebooks `01–02` originally executed under `setfit==1.2.0` + `transformers==5.22.1`, and `03–04` under `fast-fit==1.2.1` + `transformers==4.44.2` (`accelerate==0.34.2`). Pinning `sentence-transformers<4.0.0` allows instructors to install and run all notebooks in a single Conda environment (`NLP_CW1`) without creating separate environments.
+- **Historical Recorded Execution Environments (Original Outputs Embedded in Repo):**
+  - Notebooks `01–02` (SetFit): originally executed under `setfit==1.2.0`, `sentence-transformers==6.2.0`, `transformers==5.22.1`, `datasets==5.1.0`.
+  - Notebooks `03–04` (FastFit): originally executed under `fast-fit==1.2.1`, `transformers==4.44.2`, `datasets==2.21.0`, `accelerate==0.34.2`.
+  - Notebooks `05–12` & Phase 2 scripts: executed under Python `3.11.18`, Windows 11, CUDA `12.6` (NVIDIA GeForce RTX 4070 12 GB), `torch==2.14.1+cu126`, `transformers==4.44.2`, `peft==0.13.2`, `datasets==2.21.0`.
+- **Recommended Unified Conda Environment (`CW/COMP4153_CW1/requirements.txt`):**
+  - Pinning `sentence-transformers>=3.0.0,<4.0.0` alongside `transformers==4.44.2`, `peft==0.13.2`, `datasets==2.21.0`, `accelerate==0.34.2`, `setfit==1.2.0`, `fast-fit==1.2.1`, `scikit-learn==1.7.2`, `scipy==1.15.3`, `pandas>=2.2.0`, `numpy>=1.26.0`, `matplotlib>=3.9.0`, `nbformat>=5.10.0`.
+  - **Verification Boundary (`UNVERIFIED`):** Full end-to-end retraining inside a freshly created clean `NLP_CW1` environment (e.g. via `sentence-transformers<4.0.0`) has **not** been re-executed from scratch; statistical verification scripts were executed in the workspace environment `.venv/cw1_main`.
+- **Optional Isolated Environments & `run_t1_1_fewshot.py` Portability:**
+  - Users wishing to reproduce the original split environments may create separate `cw1_setfit` / `cw1_fastfit` virtual environments and pass `SETFIT_PYTHON` / `FASTFIT_PYTHON` when running `Analysis/phase1_experiments/run_t1_1_fewshot.py`.
+  - `run_t1_1_fewshot.py` resolves worker Python interpreters in priority order: (1) `SETFIT_PYTHON` / `FASTFIT_PYTHON` env var (raising `FileNotFoundError` immediately if set to a non-existent path), (2) legacy `.venv/cw1_{setfit,fastfit}/{Scripts/python.exe,bin/python,bin/python3}`, (3) current `sys.executable`.
 
 ### Conda Setup Commands
 ```bash
@@ -65,7 +70,7 @@ python -m ipykernel install --user --name NLP_CW1 --display-name "NLP_CW1"
 
 ---
 
-## 3. Frozen Zero-Leakage Protocol & Nomenclature Mapping
+## 3. Frozen Exact-Duplicate-Filtered Protocol & Nomenclature Mapping
 
 | Property | BANKING77 (`PolyAI/banking77`) | CLINC150 (`data_full.json`, in-scope) |
 |---|---:|---:|
@@ -77,7 +82,7 @@ python -m ipykernel install --user --name NLP_CW1 --display-name "NLP_CW1"
 | Official Held-Out Test ($\mathcal{D}_{\text{test}}$) | 3,080 | 4,500 |
 | Held-Out OOS Test (Sec. V-D) | — | 1,000 |
 
-- Cross-split duplicates are removed via whitespace-collapsed Unicode casefold normalisation and SHA-256 hashing.
+- Exact surface-form cross-split duplicates are removed via whitespace-collapsed Unicode casefold normalisation and SHA-256 hashing (near-duplicate paraphrases are not claimed exhaustively removed).
 - CLINC150 `data_full.json` SHA-256: `36923c3705a59e08fe9c3883d8bc2dd966ef93e22cb78ac41171782a698d56e0`.
 - Official Test is strictly isolated from Validation tuning, hyperparameter choices, and 3-fold Pool OOF Task Graph construction.
 
@@ -101,18 +106,29 @@ All metrics match embedded notebook payloads at `0.000e+00` discrepancy (`verify
 
 ---
 
-## 5. Running Notebooks & Offline Verification Commands
+## 5. Fresh-Clone Data Preparation, Notebook Execution & Offline Verification
 
-1. **Notebook Execution Modes:**
-   - Each notebook `01`–`12` runs independently top-to-bottom (`INSTALL_MISSING = False` by default; set `True` to auto-install missing packages).
+Because `CW/COMP4153_CW1/data/` and `.cache/` are gitignored, prepare local data assets after cloning before running offline verification or training:
+
+1. **Data Preparation After Fresh Clone (Two Scopes):**
+   - **Scope A — Lightweight CPU Verification (`verify_phase2_truth.py`, `recompute_rigorous_stats.py`):** Requires only the two benchmark datasets (`CW/COMP4153_CW1/data/clinc150/data_full.json` verified against `CLINC_SHA256`, plus `PolyAI/banking77` in `.cache/huggingface`). Download them without downloading model weights by fetching `data_full.json` from `https://raw.githubusercontent.com/clinc/oos-eval/master/data/data_full.json` and caching `PolyAI/banking77` via `datasets.load_dataset("PolyAI/banking77")` with `HF_HOME=<repo>/.cache/huggingface`, then run with offline flags (`HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1`, set automatically by the scripts). Note: `generate_paper_figures.py` reads notebook outputs and JSONs directly and requires no dataset cache.
+   - **Scope B — Full Model & Dataset Asset Caching (for GPU Reproduction):** Run `python CW/COMP4153_CW1/Analysis/phase1_experiments/cache_assets.py` to cache both datasets plus all four HuggingFace checkpoints (`sentence-transformers/all-MiniLM-L6-v2`, `roberta-base`, `bert-base-uncased`, `microsoft/deberta-v3-base`).
+2. **Accessing Large Notebooks (`11` & `12`):**
+   - `11_RNML_banking77.ipynb` (`47.38 MB`) and `12_RNML_clinc150.ipynb` (`88.80 MB`) retain full 3-seed prediction payloads for exact statistical traceability and exceed GitHub's ~10 MB web notebook preview cap. Inspect them locally after `git clone`, via GitHub's **View raw** download link, or by downloading [`SenhaoChen_20906205_source.zip`](https://github.com/LengsL/UNNC_NLP/releases/tag/comp4153-cw1-submission-v1).
+3. **Notebook Execution Modes:**
+   - Each notebook `01`–`12` runs independently top-to-bottom:
+     - **Notebooks `01–02` (SetFit):** `INSTALL_MISSING_DEPENDENCIES = False` by default (set `True` to auto-install missing packages).
+     - **Notebooks `03–12`:** `INSTALL_MISSING = False` by default (set `True` to auto-install missing packages).
    - For `11_RNML_banking77.ipynb` and `12_RNML_clinc150.ipynb`:
      - `RUN_MODE = "verify"` (CPU-only): verifies embedded records, protocol invariants, and statistical tests.
-     - `RUN_MODE = "reproduce"` with `FINAL_TEST = True` (CUDA GPU >=8 GB VRAM): retrains all 3 Pool OOF folds + 27 Validation + 27 Official Test runs.
-2. **RTX 4070 Serial Runtime Reference:** SetFit ~13–20 min; FastFit ~9–10 min (peaks ~6.46 GiB on B77); LoRA/PiSSA ~3–5 min (~1.76 GiB); CEBC ~25–35 min (~2.35 GiB); RNML 9-condition matrix ~90–130 min.
-3. **Offline Verification & Figure Regeneration (CPU-only):**
+     - `RUN_MODE = "reproduce"` with `FINAL_TEST = True` (CUDA GPU >= 8 GB VRAM): retrains all 3 Pool OOF folds + 27 Validation + 27 Official Test runs.
+4. **RTX 4070 Serial Runtime Reference:** SetFit ~13–20 min; FastFit ~9–10 min (peaks ~6.46 GiB on B77); LoRA/PiSSA ~3–5 min (~1.76 GiB); CEBC ~25–35 min (~2.35 GiB); RNML 9-condition matrix ~90–130 min.
+5. **Offline Verification, Figure Regeneration & LaTeX Audit (CPU-only):**
    ```bash
    python CW/COMP4153_CW1/Analysis/phase2_experiments/verify_phase2_truth.py
    python CW/COMP4153_CW1/Analysis/phase2_experiments/recompute_rigorous_stats.py
    python CW/COMP4153_CW1/Analysis/phase2_experiments/generate_paper_figures.py
+   # final_audit_phase5.py inspects LaTeX build outputs (main.log, main.aux, main.bbl, gitignored);
+   # compile CW/RNML_IEEE_Outline/RNML_IEEE_Outline/main.tex (pdflatex -> bibtex -> pdflatex -> pdflatex) first:
    python CW/COMP4153_CW1/Analysis/phase2_experiments/final_audit_phase5.py
    ```

@@ -13,17 +13,22 @@ Paper Title  : Rank-Aware Neighbour Margin Learning for Fine-Grained Intent
 1. REPOSITORY & SOURCE CODE ACCESS
 --------------------------------------------------------------------------------
 Because the Moodle upload limit is 10 MB and the 12 executed notebooks (with
-full Official Test and 3-seed prediction payloads retained) total ~37.8 MB
-compressed, the complete source code is hosted on GitHub:
+full Official Test and 3-seed prediction payloads retained) total ~37.80 MB
+compressed, the complete repository and Release asset are hosted on GitHub:
 
-  Repository : https://github.com/LengsL/UNNC_NLP
-  Branch     : main
-  Notebooks  : https://github.com/LengsL/UNNC_NLP/tree/main/CW/COMP4153_CW1/notebooks
-  Paper TeX  : CW/RNML_IEEE_Outline/RNML_IEEE_Outline/
-  Analysis   : CW/COMP4153_CW1/Analysis/
+  Repository  : https://github.com/LengsL/UNNC_NLP
+  Branch/Tag  : main  |  comp4153-cw1-submission-v1
+  Release     : https://github.com/LengsL/UNNC_NLP/releases/tag/comp4153-cw1-submission-v1
+  Notebook ZIP: https://github.com/LengsL/UNNC_NLP/releases/download/comp4153-cw1-submission-v1/SenhaoChen_20906205_source.zip
+  Notebooks   : https://github.com/LengsL/UNNC_NLP/tree/main/CW/COMP4153_CW1/notebooks
+  Root Guide  : https://github.com/LengsL/UNNC_NLP/blob/main/README.md
+  Paper PDF   : https://github.com/LengsL/UNNC_NLP/blob/main/CW/RNML_IEEE_Outline/RNML_IEEE_Outline/main.pdf
+  LaTeX ZIP   : CW/RNML_IEEE_Outline/RNML_IEEE_Outline.zip (LaTeX sources only; distinct from Moodle Notebook ZIP)
+  Analysis    : CW/COMP4153_CW1/Analysis/
 
-(Note: GitHub's web preview does not render notebooks >10 MB such as 11 and 12;
-please clone locally to inspect them in JupyterLab or VS Code.)
+(Note: GitHub's web preview does not render notebooks >10 MB such as 11 [47.38 MB]
+and 12 [88.80 MB]; please download SenhaoChen_20906205_source.zip from the
+Release or clone locally to inspect them in JupyterLab or VS Code.)
 
 2. NOTEBOOK-TO-APPENDIX INDEX (UNIFIED CONDA KERNEL: NLP_CW1)
 --------------------------------------------------------------------------------
@@ -52,7 +57,7 @@ please clone locally to inspect them in JupyterLab or VS Code.)
   # kernel, then launch:
   jupyter lab CW/COMP4153_CW1/notebooks
 
-For full Conda dependency details, zero-leakage protocol specifications,
-notebook execution modes, and offline statistical verification scripts, see:
-  CW/COMP4153_CW1/README.md
+For full Conda dependency details, exact-duplicate-filtered protocol specifications,
+notebook execution modes, fresh-clone data setup, and offline verification scripts, see:
+  README.md (root reviewer portal) and CW/COMP4153_CW1/README.md
 ================================================================================

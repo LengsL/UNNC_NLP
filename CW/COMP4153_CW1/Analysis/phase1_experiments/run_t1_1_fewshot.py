@@ -55,8 +55,31 @@ SPLITS_PATH = OUT_DIR / "t1_1_splits.json"
 RESULTS_PATH = OUT_DIR / "t1_1_results.json"
 SUMMARY_PATH = OUT_DIR / "t1_1_summary.md"
 
-SETFIT_PY = ROOT / ".venv" / "cw1_setfit" / "Scripts" / "python.exe"
-FASTFIT_PY = ROOT / ".venv" / "cw1_fastfit" / "Scripts" / "python.exe"
+def resolve_worker_python(env_var: str, venv_name: str, root: Path = ROOT) -> Path:
+    """Resolve worker interpreter: explicit env override -> legacy venv (Win/POSIX) -> sys.executable."""
+    override = os.environ.get(env_var, "").strip()
+    if override:
+        candidate = Path(override).expanduser()
+        if not candidate.is_file():
+            raise FileNotFoundError(
+                f"{env_var}={override!r} does not point to an existing Python executable."
+            )
+        return candidate
+
+    legacy_candidates = (
+        root / ".venv" / venv_name / "Scripts" / "python.exe",
+        root / ".venv" / venv_name / "bin" / "python",
+        root / ".venv" / venv_name / "bin" / "python3",
+    )
+    for candidate in legacy_candidates:
+        if candidate.is_file():
+            return candidate
+
+    return Path(sys.executable)
+
+
+SETFIT_PY = resolve_worker_python("SETFIT_PYTHON", "cw1_setfit")
+FASTFIT_PY = resolve_worker_python("FASTFIT_PYTHON", "cw1_fastfit")
 
 EPOCH_BUDGET = {
     ("banking77", 5): 20,

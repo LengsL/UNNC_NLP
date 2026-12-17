@@ -12,14 +12,14 @@
 
 ## 1. 当前 Holm--Bonferroni 检验族完整核查（脚本 vs. `main.tex`）
 
-`recompute_rigorous_stats.py`（L422–490）实际定义了 **6 个** 独立 Holm 校正族（共 152 次逐 seed 精确二项 McNemar 检验），但 `main.tex` L148 仅披露了 A、B1、C、D 四个族：
+`recompute_rigorous_stats.py`（L422–530）实际定义了 **7 个** 独立 Holm 校正族（共 182 次逐 seed 精确二项 McNemar 检验；主表 6 族 152 项 + 探索性机制对比 Family E 30 项），正文中已同步完整定义：
 
 | 检验族 ID（`holm_corrected_tests.csv`） | 检验数 | 对比范围与参考基准 | 正文 L148 是否说明 | 审计状态与问题 |
 |---|---:|---|---|---|
 | `Family_A_Submitted_Baselines_s42` | 8 | Seed-42 提交基线 `{CEBC, SetFit, FastFit, PiSSA}` vs. Seed-42 `LoRA`（2 数据集 × 1 seed） | **是** | `CONFIRMED`（B77 FastFit `p_Holm=0.0828`，其余 7 项中除 B77 PiSSA `0.1456` 外均 `<= 0.0086`；注：C150 PiSSA s42 `raw=0.0365, Holm=0.0731`） |
 | `Family_B1_FullPool_Primary_3seed` | 24 | Full-pool FP32 主变体 `{Std. Margin, RNML-T, RNML-L, RNML}` vs. 3-seed FP32 `LoRA`（2 数据集 × 3 seeds） | **是** | `CONFIRMED`（24 项中仅 B77 RNML-T s123 `p_raw=0.0192`、C150 RNML-L s42 `p_raw=0.0386` 未校正 `<0.05`；Holm 最小 `0.4598`，全员 `>= 0.4598`） |
-| `Family_B2_FullPool_Ablations_3seed` | 24 | Full-pool FP32 其余 4 个机制消融 `{RNML-L+P, Fixed-1.0, Fixed-0.7, Random}` vs. 3-seed FP32 `LoRA` | **否（遗漏）** | **`UNRESOLVED`**：所有 24 项 `holm_adjusted_p = 1.0000`，正文 L148 必须补充定义 `Family B2` |
-| `Family_B3_FullPool_FP16_Refs_3seed` | 12 | Full-pool FP16 参考 `{PiSSA (FP16), Full-FT (FP16)}` vs. 3-seed FP32 `LoRA` | **否（遗漏）** | **`UNRESOLVED`**：Table III（L177、L179）实际使用了该族的 `Holm p <= 0.024`，但 L148 未定义 `Family B3` |
+| `Family_B2_FullPool_Ablations_3seed` | 24 | Full-pool FP32 其余 4 个机制消融 `{RNML-L+P, Fixed-1.0, Fixed-0.7, Random}` vs. 3-seed FP32 `LoRA` | **是** | **`CONFIRMED`**：最低 `holm_adjusted_p = 0.9258`（`CLINC150 RNML-L+P` Seed 42, `p_raw = 0.0386`），其余 23 项均为 `1.0000` |
+| `Family_B3_FullPool_FP16_Refs_3seed` | 12 | Full-pool FP16 参考 `{PiSSA (FP16), Full-FT (FP16)}` vs. 3-seed FP32 `LoRA` | **是** | **`CONFIRMED`**：Full-FT 6/6 项 Holm 显著（`p_Holm < 0.025`，最大值为 B77 Seed 42 `0.024306`）；PiSSA (FP16) 全部非显著（`p_Holm >= 0.253`） |
 | `Family_C_FewShot_Val_3seed` | 60 | 5/10-shot FP32 Validation `{FastFit, SetFit, PiSSA, RNML-L, RNML}` vs. 匹配 `LoRA`（2 数据集 × 3 seeds） | **是** | `CONFIRMED`（仅 Dev Validation，无 Test 与 `Std. Margin` 对照） |
 | `Family_D_BERT_OfficialTest_3seed` | 24 | `bert-base-uncased` FP16 3-Ep 与 6-Ep+Pooler `{RNML-L, RNML}` vs. 匹配 BERT `LoRA` | **是** | **`UNRESOLVED`**（正文 L242 对 Seed 42 `p_raw=0.0440` 的显著性表述未报告 `p_Holm=0.7486`） |
 
